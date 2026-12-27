@@ -16,7 +16,9 @@ class LLMClient:
     """One shared wrapper for all LLM calls: prompts, retries and errors."""
 
     def __init__(self):
-        self._client = Groq(api_key=settings.groq_api_key)
+        self._client = Groq(
+            api_key=settings.groq_api_key, timeout=settings.llm_timeout_seconds, max_retries=0
+        )
         self._model = settings.llm_model
 
     def complete_json(self, system_prompt: str, user_prompt: str) -> dict:

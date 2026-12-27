@@ -35,7 +35,8 @@ def main():
     correct = defaultdict(int)
     errors, failures = [], []
 
-    for case in cases:
+    for number, case in enumerate(cases, start=1):
+        print(f"  [{number}/{len(cases)}] {case['id']} ...", flush=True)
         today = date.fromisoformat(case["reference_date"])
         try:
             claim = service.extract_claim(case["text"], today=today)
