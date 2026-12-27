@@ -1,0 +1,23 @@
+{
+  "total": 12,
+  "overall_accuracy": 0.8333333333333334,
+  "per_field": {
+    "claim_type": 0.8333333333333334,
+    "incident_date": 0.8333333333333334,
+    "location": 0.8333333333333334,
+    "damage_description": 0.8333333333333334,
+    "third_party_involved": 0.8333333333333334,
+    "injuries": 0.8333333333333334
+  },
+  "errors": [],
+  "failures": [
+    {
+      "id": "C11",
+      "error": "LLM failed after retries: Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01mavccadbe7rs240dx794mzr4` service tier `on_demand` on requests per minute (RPM): Limit 10, Used 10, Requested 1. Please try again in 6s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing', 'type': 'requests', 'code': 'rate_limit_exceeded'}}"
+    },
+    {
+      "id": "C12",
+      "error": "LLM failed after retries: Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01mavccadbe7rs240dx794mzr4` service tier `on_demand` on requests per minute (RPM): Limit 10, Used 10, Requested 1. Please try again in 6s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing', 'type': 'requests', 'code': 'rate_limit_exceeded'}}"
+    }
+  ]
+}

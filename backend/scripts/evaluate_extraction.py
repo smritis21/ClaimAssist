@@ -53,12 +53,18 @@ def main():
                                "expected": expected, "predicted": predicted})
 
     total = len(cases)
-    print(f"\nExperiment E1 - extraction accuracy on {total} claims\n")
+    evaluated = total - len(failures)
+    print(f"\nExperiment E1 - extraction accuracy on {evaluated} of {total} claims\n")
+    if evaluated == 0:
+        print("  No claims could be evaluated.")
+        return
     for field in FIELDS:
-        print(f"  {field:<22} {correct[field] / total:6.1%}")
-    overall = sum(correct.values()) / (total * len(FIELDS))
+        print(f"  {field:<22} {correct[field] / evaluated:6.1%}")
+    overall = sum(correct.values()) / (evaluated * len(FIELDS))
     print(f"\n  OVERALL FIELD ACCURACY {overall:6.1%}   (target: 85%)")
-    print(f"  Failed extractions:    {len(failures)}")
+    print(f"  Failed extractions:    {len(failures)} (not counted in the accuracy)")
+    for f in failures:
+        print(f"    {f['id']}: {f['error'][:120]}")
 
     if errors:
         print("\nMistakes:")
@@ -68,8 +74,8 @@ def main():
     RESULTS_DIR.mkdir(exist_ok=True)
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
     out = RESULTS_DIR / f"e1-extraction-{stamp}.json"
-    out.write_text(json.dumps({"total": total, "overall_accuracy": overall,
-                               "per_field": {f: correct[f] / total for f in FIELDS},
+    out.write_text(json.dumps({"total": total, "evaluated": evaluated, "overall_accuracy": overall,
+                               "per_field": {f: correct[f] / evaluated for f in FIELDS},
                                "errors": errors, "failures": failures}, indent=2))
     print(f"\nSaved results to {out}")
 
