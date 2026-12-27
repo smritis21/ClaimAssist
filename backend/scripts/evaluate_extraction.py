@@ -1,0 +1,77 @@
+"""Experiment E1: how accurately does ClaimAssist extract claim details?
+
+Run from the backend folder:  python -m scripts.evaluate_extraction
+"""
+import json
+from collections import defaultdict
+from datetime import date, datetime
+from pathlib import Path
+
+from app.llm.client import LLMClient
+from app.services.extraction import ExtractionError, ExtractionService
+
+DATA = Path(__file__).resolve().parents[2] / "data"
+CASES_FILE = DATA / "test_claims" / "claims.json"
+RESULTS_DIR = DATA / "results"
+FIELDS = ["claim_type", "incident_date", "location", "damage_description",
+          "third_party_involved", "injuries"]
+
+
+def to_str(value):
+    if value is None:
+        return None
+    return value.value if hasattr(value, "value") else str(value)
+
+
+def field_correct(expected, predicted) -> bool:
+    if isinstance(expected, list):  # keyword match for text fields
+        return predicted is not None and any(k in predicted.lower() for k in expected)
+    return expected == predicted
+
+
+def main():
+    cases = json.loads(CASES_FILE.read_text(encoding="utf-8"))
+    service = ExtractionService(LLMClient())
+    correct = defaultdict(int)
+    errors, failures = [], []
+
+    for case in cases:
+        today = date.fromisoformat(case["reference_date"])
+        try:
+            claim = service.extract_claim(case["text"], today=today)
+        except ExtractionError as error:
+            failures.append({"id": case["id"], "error": str(error)})
+            continue
+        for field in FIELDS:
+            expected = case["expected"][field]
+            predicted = to_str(getattr(claim, field))
+            if field_correct(expected, predicted):
+                correct[field] += 1
+            else:
+                errors.append({"id": case["id"], "field": field,
+                               "expected": expected, "predicted": predicted})
+
+    total = len(cases)
+    print(f"\nExperiment E1 - extraction accuracy on {total} claims\n")
+    for field in FIELDS:
+        print(f"  {field:<22} {correct[field] / total:6.1%}")
+    overall = sum(correct.values()) / (total * len(FIELDS))
+    print(f"\n  OVERALL FIELD ACCURACY {overall:6.1%}   (target: 85%)")
+    print(f"  Failed extractions:    {len(failures)}")
+
+    if errors:
+        print("\nMistakes:")
+        for e in errors:
+            print(f"  {e['id']} {e['field']}: expected {e['expected']}, got {e['predicted']}")
+
+    RESULTS_DIR.mkdir(exist_ok=True)
+    stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+    out = RESULTS_DIR / f"e1-extraction-{stamp}.json"
+    out.write_text(json.dumps({"total": total, "overall_accuracy": overall,
+                               "per_field": {f: correct[f] / total for f in FIELDS},
+                               "errors": errors, "failures": failures}, indent=2))
+    print(f"\nSaved results to {out}")
+
+
+if __name__ == "__main__":
+    main()

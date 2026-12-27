@@ -7,8 +7,8 @@ Return ONLY a JSON object with exactly these keys:
 - "incident_date": the date in YYYY-MM-DD format, or null if not mentioned. Resolve relative dates such as "yesterday" using today's date.
 - "location": where it happened, or null
 - "damage_description": a short description of what was damaged and how, or null
-- "third_party_involved": "yes", "no" or "unknown"
-- "injuries": "yes", "no" or "unknown"
+- "third_party_involved": "yes" if another person, vehicle, animal owner or company caused the damage or was involved (for example another driver, a thief, an airline); "no" if it was only the customer or nature (weather, an accident on their own); "unknown" if unclear
+- "injuries": "yes" if anyone was hurt, "no" if the customer says nobody was hurt, "unknown" if not mentioned
 - "estimated_severity": "low", "medium" or "high", or null if you cannot judge
 
 Rules:

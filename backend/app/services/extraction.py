@@ -25,9 +25,10 @@ class ExtractionService:
     def __init__(self, llm: LLMClient):
         self.llm = llm
 
-    def extract_claim(self, text: str) -> ExtractedClaim:
+    def extract_claim(self, text: str, today: date | None = None) -> ExtractedClaim:
         """Turn the customer's text into a validated ExtractedClaim."""
-        system_prompt = EXTRACTION_SYSTEM_PROMPT.format(today=date.today().isoformat())
+        today = today or date.today()
+        system_prompt = EXTRACTION_SYSTEM_PROMPT.format(today=today.isoformat())
         user_prompt = text
         for attempt in range(2):
             try:
