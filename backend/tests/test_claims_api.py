@@ -1,0 +1,131 @@
+import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy import select
+
+from app.api.deps import get_extraction_service
+from app.llm.client import LLMError
+from app.main import app
+from app.models import AuditLog
+from app.services.extraction import ExtractionService
+
+COMPLETE = {
+    "claim_type": "motor", "incident_date": "2026-12-20", "location": "Leiden",
+    "damage_description": "Dented bumper", "third_party_involved": "yes",
+    "injuries": "no", "estimated_severity": "low",
+}
+VAGUE = {
+    "claim_type": None, "incident_date": None, "location": None,
+    "damage_description": "Stuff damaged", "third_party_involved": "unknown",
+    "injuries": "unknown", "estimated_severity": None,
+}
+
+
+class RoutingFakeLLM:
+    """Fake AI: answers follow-up prompts itself, and extraction prompts from a queue."""
+
+    def __init__(self):
+        self.extractions = []
+
+    def complete_json(self, system_prompt, user_prompt):
+        if "complete their claim" in system_prompt:
+            missing = user_prompt.replace("Missing details: ", "").split(", ")
+            return {"questions": [f"Question about {m}?" for m in missing]}
+        response = self.extractions.pop(0)
+        if isinstance(response, Exception):
+            raise response
+        return response
+
+
+@pytest.fixture
+def client(db):
+    fake = RoutingFakeLLM()
+    app.dependency_overrides[get_extraction_service] = lambda: ExtractionService(fake)
+    with TestClient(app) as c:
+        c.fake = fake
+        yield c
+    app.dependency_overrides.clear()
+
+
+def create(client, response):
+    client.fake.extractions.append(response)
+    return client.post("/claims", json={"text": "Something happened to my car yesterday."})
+
+
+def test_create_complete_claim(client):
+    r = create(client, COMPLETE)
+    assert r.status_code == 201
+    body = r.json()
+    assert body["status"] == "draft"
+    assert body["missing_fields"] == []
+    assert body["follow_up_questions"] == []
+
+
+def test_incomplete_claim_gets_max_three_questions(client):
+    body = create(client, VAGUE).json()
+    assert body["missing_fields"] == ["claim_type", "incident_date", "location", "injuries"]
+    assert len(body["follow_up_questions"]) == 3
+
+
+def test_answers_complete_the_claim(client):
+    claim_id = create(client, VAGUE).json()["id"]
+    client.fake.extractions.append(COMPLETE)
+    r = client.post(f"/claims/{claim_id}/answers", json={"answers": "It was my car, in Leiden, on 20 Dec. No one hurt."})
+    assert r.status_code == 200
+    assert r.json()["missing_fields"] == []
+    assert "Leiden" in r.json()["answers_text"]
+
+
+def test_cannot_submit_incomplete_claim(client):
+    claim_id = create(client, VAGUE).json()["id"]
+    r = client.post(f"/claims/{claim_id}/submit")
+    assert r.status_code == 400
+    assert "claim_type" in r.json()["detail"]["missing_fields"]
+
+
+def test_submit_then_claim_is_locked(client):
+    claim_id = create(client, COMPLETE).json()["id"]
+    r = client.post(f"/claims/{claim_id}/submit")
+    assert r.status_code == 200
+    assert r.json()["status"] == "submitted"
+    r = client.put(f"/claims/{claim_id}", json={"location": "Utrecht"})
+    assert r.status_code == 409
+
+
+def test_edit_field_before_submitting(client):
+    claim_id = create(client, COMPLETE).json()["id"]
+    r = client.put(f"/claims/{claim_id}", json={"location": "Utrecht"})
+    assert r.status_code == 200
+    assert r.json()["extracted"]["location"] == "Utrecht"
+
+
+def test_invalid_edit_is_rejected(client):
+    claim_id = create(client, COMPLETE).json()["id"]
+    r = client.put(f"/claims/{claim_id}", json={"claim_type": "car"})
+    assert r.status_code == 422
+
+
+def test_list_and_get_own_claims(client):
+    create(client, COMPLETE)
+    second = create(client, VAGUE).json()["id"]
+    claims = client.get("/claims").json()
+    assert len(claims) == 2
+    assert claims[0]["id"] == second  # newest first
+    assert client.get(f"/claims/{second}").status_code == 200
+    assert client.get("/claims/999").status_code == 404
+
+
+def test_every_step_is_audited(client, db):
+    claim_id = create(client, COMPLETE).json()["id"]
+    client.post(f"/claims/{claim_id}/submit")
+    events = [e.event_type for e in db.scalars(select(AuditLog).where(AuditLog.claim_id == claim_id))]
+    assert events == ["claim_created", "ai_extraction", "claim_submitted"]
+
+
+def test_ai_failure_returns_502(client):
+    r = create(client, LLMError("Groq is down"))
+    assert r.status_code == 502
+
+
+def test_description_too_short_is_rejected(client):
+    r = client.post("/claims", json={"text": "hi"})
+    assert r.status_code == 422
