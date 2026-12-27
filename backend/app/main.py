@@ -1,12 +1,28 @@
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
+
+from app.db import SessionLocal, init_db
+from app.seed import ensure_demo_users
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    init_db()
+    with SessionLocal() as db:
+        ensure_demo_users(db)
+    yield
+
 
 app = FastAPI(
     title="ClaimAssist API",
     description="AI-assisted claims intake. AI structures claims, humans decide.",
     version="0.1.0",
+    lifespan=lifespan,
 )
+
 
 @app.get("/health")
 def health_check():
     """Simple check that the API is running."""
-    return {"status": "ok","service":"ClaimAssist-API"}
+    return {"status": "ok", "service": "claimassist-api"}
