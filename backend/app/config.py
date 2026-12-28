@@ -9,7 +9,7 @@ class Settings(BaseSettings):
     database_url: str = "sqlite:///./claimassist.db"
 
     # Sign-in (Step 9). Set a long random JWT_SECRET_KEY in .env for anything beyond local use.
-    jwt_secret_key: str = "dev-only-secret-change-me"
+    jwt_secret_key: str = "dev-only-secret-change-me-set-JWT_SECRET_KEY-in-env"
     jwt_algorithm: str = "HS256"
     access_token_expire_minutes: int = 60
     bcrypt_rounds: int = 12

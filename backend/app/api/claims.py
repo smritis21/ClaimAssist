@@ -100,7 +100,8 @@ def edit_claim(claim_id: int, body: ClaimUpdate, db: Session = Depends(get_db),
 
 @router.post("/{claim_id}/submit", response_model=ClaimOut)
 def submit_claim(claim_id: int, db: Session = Depends(get_db),
-                 user: User = Depends(require_policyholder)):
+                 user: User = Depends(require_policyholder),
+                 service: ExtractionService = Depends(get_extraction_service)):
     """US-04: submit a complete claim. Incomplete claims cannot be submitted (US-02)."""
     claim = _get_own_claim(db, claim_id, user)
     _require_editable(claim)
@@ -111,6 +112,8 @@ def submit_claim(claim_id: int, db: Session = Depends(get_db),
                              "missing_fields": missing})
     claim.status = ClaimStatus.SUBMITTED
     log_event(db, claim.id, f"user:{user.id}", "claim_submitted")
+    claim.ai_summary = service.summarize(ExtractedClaim.model_validate(claim.extracted))
+    log_event(db, claim.id, "ai", "ai_summary", {"summary": claim.ai_summary})
     db.commit()
     return ClaimOut.from_claim(claim)
 

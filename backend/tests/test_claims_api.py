@@ -28,6 +28,8 @@ class RoutingFakeLLM:
         self.extractions = []
 
     def complete_json(self, system_prompt, user_prompt):
+        if "summary of an insurance claim" in system_prompt:
+            return {"summary": "Motor claim: dented bumper in Leiden."}
         if "complete their claim" in system_prompt:
             missing = user_prompt.replace("Missing details: ", "").split(", ")
             return {"questions": [f"Question about {m}?" for m in missing]}
@@ -120,7 +122,7 @@ def test_every_step_is_audited(client, db):
     claim_id = create(client, COMPLETE).json()["id"]
     client.post(f"/claims/{claim_id}/submit")
     events = [e.event_type for e in db.scalars(select(AuditLog).where(AuditLog.claim_id == claim_id))]
-    assert events == ["claim_created", "ai_extraction", "claim_submitted"]
+    assert events == ["claim_created", "ai_extraction", "claim_submitted", "ai_summary"]
 
 
 def test_ai_failure_returns_502(client):

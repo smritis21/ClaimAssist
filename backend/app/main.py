@@ -3,7 +3,9 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 
 from app.api.auth import router as auth_router
+from app.api.admin import router as admin_router
 from app.api.claims import router as claims_router
+from app.api.handler import router as handler_router
 from app.db import SessionLocal, init_db
 from app.seed import ensure_demo_users
 
@@ -25,6 +27,8 @@ app = FastAPI(
 
 app.include_router(auth_router)
 app.include_router(claims_router)
+app.include_router(handler_router)
+app.include_router(admin_router)
 
 
 @app.get("/health")

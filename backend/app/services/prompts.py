@@ -19,3 +19,8 @@ Rules:
 FOLLOW_UP_SYSTEM_PROMPT = """You help an insurance customer complete their claim.
 Write one short, friendly question for each missing detail listed.
 Return ONLY a JSON object: {"questions": ["...", "..."]}"""
+
+SUMMARY_SYSTEM_PROMPT = """You write a short summary of an insurance claim for a claims handler.
+Use only the facts given. Do not judge whether the claim is covered or should be paid.
+Write at most two sentences.
+Return ONLY a JSON object: {"summary": "..."}"""

@@ -4,7 +4,11 @@ from pydantic import ValidationError
 
 from app.llm.client import LLMClient, LLMError
 from app.schemas.claim import ExtractedClaim
-from app.services.prompts import EXTRACTION_SYSTEM_PROMPT, FOLLOW_UP_SYSTEM_PROMPT
+from app.services.prompts import (
+    EXTRACTION_SYSTEM_PROMPT,
+    FOLLOW_UP_SYSTEM_PROMPT,
+    SUMMARY_SYSTEM_PROMPT,
+)
 
 MAX_QUESTIONS = 3
 
@@ -64,3 +68,18 @@ class ExtractionService:
         except LLMError:
             pass
         return [FALLBACK_QUESTIONS[field] for field in missing]
+
+    def summarize(self, claim: ExtractedClaim) -> str:
+        """A short summary for the claims handler (US-06). Falls back to a plain template."""
+        facts = claim.model_dump(mode="json")
+        try:
+            data = self.llm.complete_json(SUMMARY_SYSTEM_PROMPT, f"Claim facts: {facts}")
+            summary = str(data.get("summary", "")).strip()
+            if summary:
+                return summary[:500]
+        except LLMError:
+            pass
+        claim_type = facts.get("claim_type") or "Unknown"
+        return (f"{claim_type.capitalize()} claim: {facts.get('damage_description')} "
+                f"at {facts.get('location')} on {facts.get('incident_date')}. "
+                f"Injuries: {facts.get('injuries')}.")

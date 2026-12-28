@@ -1,9 +1,10 @@
 from datetime import date, datetime
+from enum import Enum
 from typing import Optional
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
-from app.models import Claim
+from app.models import AuditLog, Claim
 from app.schemas.claim import ClaimType, ExtractedClaim, Severity, YesNoUnknown
 
 
@@ -14,7 +15,7 @@ class AnswersIn(BaseModel):
 
 
 class ClaimUpdate(BaseModel):
-    """Fields the policyholder may correct before submitting (US-04)."""
+    """Fields that may be corrected (US-04 by the policyholder, US-08 by the handler)."""
 
     claim_type: Optional[ClaimType] = None
     incident_date: Optional[date] = None
@@ -25,6 +26,12 @@ class ClaimUpdate(BaseModel):
     estimated_severity: Optional[Severity] = None
 
 
+class DecisionOut(BaseModel):
+    action: str
+    reason: Optional[str]
+    decided_at: datetime
+
+
 class ClaimOut(BaseModel):
     id: int
     status: str
@@ -33,11 +40,14 @@ class ClaimOut(BaseModel):
     extracted: dict
     missing_fields: list[str]
     follow_up_questions: list[str]
+    latest_decision: Optional[DecisionOut]
     created_at: datetime
 
     @classmethod
     def from_claim(cls, claim: Claim) -> "ClaimOut":
         missing = ExtractedClaim.model_validate(claim.extracted).missing_fields()
+        decisions = [d for d in claim.decisions if d.action != "edit"]
+        latest = max(decisions, key=lambda d: (d.decided_at, d.id), default=None)
         return cls(
             id=claim.id,
             status=claim.status.value,
@@ -46,5 +56,61 @@ class ClaimOut(BaseModel):
             extracted=claim.extracted,
             missing_fields=missing,
             follow_up_questions=claim.follow_up_questions if missing else [],
+            latest_decision=DecisionOut(action=latest.action, reason=latest.reason,
+                                        decided_at=latest.decided_at) if latest else None,
             created_at=claim.created_at,
         )
+
+
+class HandlerClaimOut(ClaimOut):
+    policyholder_name: str
+    ai_summary: Optional[str]
+    decisions: list[DecisionOut]
+
+    @classmethod
+    def from_claim(cls, claim: Claim) -> "HandlerClaimOut":
+        base = ClaimOut.from_claim(claim).model_dump()
+        return cls(
+            **base,
+            policyholder_name=claim.user.name,
+            ai_summary=claim.ai_summary,
+            decisions=[DecisionOut(action=d.action, reason=d.reason, decided_at=d.decided_at)
+                       for d in sorted(claim.decisions, key=lambda d: d.id)],
+        )
+
+
+class DecisionAction(str, Enum):
+    APPROVE = "approve"
+    REJECT = "reject"
+    REQUEST_INFO = "request_info"
+    EDIT = "edit"
+
+
+class DecisionIn(BaseModel):
+    """A handler's decision (US-08). The AI never makes this decision."""
+
+    action: DecisionAction
+    reason: Optional[str] = Field(None, max_length=1000)
+    changes: Optional[ClaimUpdate] = None
+
+    @model_validator(mode="after")
+    def check_required_parts(self):
+        if self.action in (DecisionAction.REJECT, DecisionAction.REQUEST_INFO) and not (self.reason or "").strip():
+            raise ValueError("A reason is required to reject a claim or ask for more information")
+        if self.action == DecisionAction.EDIT and self.changes is None:
+            raise ValueError("Changes are required to edit a claim")
+        return self
+
+
+class AuditEntryOut(BaseModel):
+    id: int
+    claim_id: Optional[int]
+    actor: str
+    event_type: str
+    details: dict
+    created_at: datetime
+
+    @classmethod
+    def from_entry(cls, entry: AuditLog) -> "AuditEntryOut":
+        return cls(id=entry.id, claim_id=entry.claim_id, actor=entry.actor,
+                   event_type=entry.event_type, details=entry.details, created_at=entry.created_at)
