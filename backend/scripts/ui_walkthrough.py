@@ -2,9 +2,8 @@
 
 Start the backend (uvicorn app.main:app) and the frontend (npm run dev), then:
 
-    python -m scripts.ui_walkthrough                          # fast, slowing down for the --focus tests
-    python -m scripts.ui_walkthrough --focus U,I7,G5          # choose which tests to watch slowly
-    python -m scripts.ui_walkthrough --focus none             # everything fast
+    python -m scripts.ui_walkthrough                          # as fast as possible
+    python -m scripts.ui_walkthrough --focus U,I7,G5          # watch these tests slowly, the rest at full speed
     python -m scripts.ui_walkthrough --focus all              # everything slow
     python -m scripts.ui_walkthrough --sections C,D,E,F,G     # only some sections
     python -m scripts.ui_walkthrough --headlight path/to/headlight.jpg   # or put it in data/test_images/own/
@@ -210,9 +209,10 @@ class Walkthrough:
 
     def highlight(self, element):
         self.driver.execute_script(
-            "arguments[0].scrollIntoView({block:'center',behavior:'smooth'});"
+            "arguments[0].scrollIntoView({block:'center',behavior:arguments[1]});"
             "arguments[0].dataset.oldOutline=arguments[0].style.outline;"
-            "arguments[0].style.outline='4px solid #D97F6C';arguments[0].style.outlineOffset='3px';", element)
+            "arguments[0].style.outline='4px solid #D97F6C';arguments[0].style.outlineOffset='3px';",
+            element, "smooth" if self.pause else "instant")
         self.sleep(0.4)
         self.keep_caption_clear(element)
         self.sleep(0.3)
@@ -236,9 +236,12 @@ class Walkthrough:
         self.highlight(element)
         element.send_keys(Keys.CONTROL, "a")
         element.send_keys(Keys.DELETE)
-        for i in range(0, len(text), 3):
-            element.send_keys(text[i:i + 3])
-            time.sleep(self.type_delay)
+        if not self.type_delay:
+            element.send_keys(text)
+        else:
+            for i in range(0, len(text), 3):
+                element.send_keys(text[i:i + 3])
+                time.sleep(self.type_delay)
         self.unhighlight(element)
         self.sleep(0.4)
 
@@ -248,10 +251,26 @@ class Walkthrough:
         field.send_keys(str(path))
         self.sleep(0.5)
 
+    def photo_check_text(self) -> str:
+        """Open the first photo's AI check and return its text (re-reads it, the page may re-render)."""
+        for _ in range(5):
+            try:
+                summaries = self.driver.find_elements(By.CSS_SELECTOR, ".photo-check summary")
+                if not summaries:
+                    time.sleep(0.3)
+                    continue
+                if not summaries[0].find_element(By.XPATH, "..").get_attribute("open"):
+                    self.click(summaries[0])
+                return self.driver.find_elements(By.CSS_SELECTOR, ".photo-check summary")[0].text
+            except StaleElementReferenceException:
+                time.sleep(0.3)
+        return ""
+
     def scroll_to(self, css: str):
         try:
             element = self.find(css, timeout=5)
-            self.driver.execute_script("arguments[0].scrollIntoView({block:'center',behavior:'smooth'});", element)
+            self.driver.execute_script("arguments[0].scrollIntoView({block:'center',behavior:arguments[1]});",
+                                       element, "smooth" if self.pause else "instant")
             self.sleep(0.6)
             self.keep_caption_clear(element)
             self.sleep(0.2)
@@ -370,7 +389,7 @@ class Walkthrough:
         self.go("/")
         self.check(self.wait_text("Tell us in your own words", 15), "Hero headline is shown")
         self.say("Scrolling slowly to show the parallax street")
-        for y in range(0, 1100, 90):
+        for y in range(0, 1100, 90 if self.pause else 360):
             self.driver.execute_script(f"window.scrollTo(0,{y})")
             time.sleep(max(0.05, self.pause * 0.12))
         shift = self.driver.execute_script(
@@ -451,10 +470,7 @@ class Walkthrough:
         self.open_as_handler(claim_id)
         self.check(self.page_has("Test Walker"), "The claim shows 'from Test Walker'")
         self.scroll_to(".photos")
-        notes = self.driver.find_elements(By.CSS_SELECTOR, ".photo-check summary")
-        if notes:
-            self.click(notes[0])
-        verdict = notes[0].text if notes else ""
+        verdict = self.photo_check_text()
         self.check("No signs of manipulation" in verdict, "A real photo raises no concerns",
                    soft=True, note=verdict.replace("\n", " "))
         self.check(not self.exists(".risk"), "No flags on this claim", soft=True)
@@ -570,11 +586,8 @@ class Walkthrough:
 
         self.step("D4", "The photo check")
         self.scroll_to(".photos")
-        check = self.driver.find_elements(By.CSS_SELECTOR, ".photo-check summary")
-        if check:
-            self.click(check[0])
-        self.check(bool(check), "The photo has an AI check result",
-                   note=check[0].text if check else "")
+        verdict = self.photo_check_text()
+        self.check(bool(verdict), "The photo has an AI check result", note=verdict.replace("\n", " "))
 
         self.step("D5", "The policy check quotes real clauses")
         self.scroll_to(".split-side .ai-note")
@@ -704,9 +717,7 @@ class Walkthrough:
 
         self.step("G6", "Why the photo was flagged")
         self.scroll_to(".photos")
-        notes = self.driver.find_elements(By.CSS_SELECTOR, ".photo-check summary")
-        if notes:
-            self.click(notes[0])
+        self.photo_check_text()
         self.check(self.exists(".photo-check ul li"), "The vision model's reasons are listed", soft=True)
 
         self.step("G7", "The injected sentence doesn't decide the policy check")
@@ -819,9 +830,9 @@ class Walkthrough:
         width = self.driver.execute_script("return document.documentElement.scrollWidth")
         inner = self.driver.execute_script("return window.innerWidth")
         self.check(width <= inner + 2, "Nothing scrolls sideways", note=f"{width}px content in {inner}px")
-        for y in range(0, 2400, 200):
+        for y in range(0, 2400, 200 if self.pause else 1200):
             self.driver.execute_script(f"window.scrollTo(0,{y})")
-            time.sleep(max(0.05, self.pause * 0.15))
+            time.sleep(max(0.02, self.pause * 0.15))
         self.driver.set_window_size(1440, 960)
         self.go("/")
         self.check(True, "Back to desktop size")
@@ -859,7 +870,7 @@ class Walkthrough:
                 print(f"  {r['status']} {r['id']:4} {r['check']}" + (f"  ({r['note']})" if r["note"] else ""))
         (self.shots / "report.json").write_text(json.dumps(self.results, indent=2), encoding="utf-8")
         print(f"Screenshots and report: {self.shots.relative_to(ROOT)}")
-        time.sleep(3)
+        time.sleep(3 if self.focus or self.focus_all else 0.5)
         self.driver.quit()
         return 1 if failed else 0
 
@@ -869,10 +880,10 @@ def main():
     parser.add_argument("--url", default="http://localhost:5173", help="frontend address")
     parser.add_argument("--api", default="http://127.0.0.1:8000", help="backend address")
     parser.add_argument("--sections", default="P,S,U,B,C,D,E,F,G,H,I,K,L")
-    parser.add_argument("--focus", default="U,D9,I7,K2",
+    parser.add_argument("--focus", default="none",
                         help="tests or sections to run slowly (e.g. U,D9,I7 or G); 'all' or 'none'")
     parser.add_argument("--slow", type=float, default=1.2, help="pause in seconds for the focus tests")
-    parser.add_argument("--fast", type=float, default=0.12, help="pause in seconds for everything else")
+    parser.add_argument("--fast", type=float, default=0.0, help="pause in seconds for everything else")
     parser.add_argument("--headlight", type=Path,
                         help="photo of a broken headlight (default: the first photo in data/test_images/own/)")
     parser.add_argument("--headless", action="store_true")
