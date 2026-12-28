@@ -1,6 +1,13 @@
+![ClaimAssist: AI-assisted insurance claims. AI assists, humans decide.](docs/banner.jpg)
+
 # ClaimAssist
 
 [![CI](https://github.com/smritis21/ClaimAssist/actions/workflows/ci.yml/badge.svg)](https://github.com/smritis21/ClaimAssist/actions/workflows/ci.yml)
+![Python](https://img.shields.io/badge/Python-FastAPI-195A5F)
+![React](https://img.shields.io/badge/React-TypeScript-12B8B0)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-pgvector-195A5F)
+![Tests](https://img.shields.io/badge/tests-114%20passing-12B8B0)
+![Data](https://img.shields.io/badge/data-synthetic%20only-D97F6C)
 
 AI-assisted insurance claims intake. A policyholder describes the damage in their own words. The AI turns that into a structured claim, asks for anything missing, and checks the claim against the policy. A claims handler makes every decision.
 
@@ -42,16 +49,19 @@ In the interface, everything the AI wrote sits in a dashed violet frame marked *
 
 ## How it works
 
-```mermaid
-flowchart LR
-    PH([Policyholder]) -->|describes damage| FE[React frontend]
-    H([Claims handler]) -->|reviews, decides| FE
-    A([Admin]) -->|policies, audit log| FE
-    FE -->|REST + JWT| API[FastAPI backend]
-    API -->|extract, ask, summarise, check| LLM[(Groq LLM)]
-    API --> DB[(PostgreSQL + pgvector)]
-    API --> FS[(Photo storage)]
-```
+The architecture is documented with the [C4 model](https://c4model.com) at three levels.
+
+**Level 1, system context:** who uses ClaimAssist, and what it depends on.
+
+![C4 level 1: system context](docs/diagrams/c4-1-context.png)
+
+**Level 2, containers:** the main building blocks and their technologies.
+
+![C4 level 2: containers](docs/diagrams/c4-2-containers.png)
+
+**Level 3, components of the API backend:** where the AI logic and the safeguards live.
+
+![C4 level 3: components of the API backend](docs/diagrams/c4-3-components.png)
 
 **Claim intake.** The LLM returns JSON at temperature 0. Pydantic validates it, for example rejecting dates in the future. If validation fails, the model gets one retry with the error message. Code, not the model, decides which fields are missing. The model only phrases the follow-up questions, and fixed fallback questions are used if it fails.
 
