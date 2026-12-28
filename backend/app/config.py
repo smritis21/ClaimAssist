@@ -1,3 +1,5 @@
+from pathlib import Path
+
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -14,6 +16,13 @@ class Settings(BaseSettings):
     access_token_expire_minutes: int = 60
     bcrypt_rounds: int = 12
     demo_password: str = "claimassist-demo"  # synthetic demo accounts only
+
+    # Policy check with RAG (Step 11)
+    embedder: str = "hashing"  # "hashing" (no downloads) or "fastembed" (semantic, needs requirements-semantic.txt)
+    fastembed_model: str = "BAAI/bge-small-en-v1.5"
+    retrieval_top_k: int = 4
+    policies_dir: Path = Path(__file__).resolve().parents[2] / "data" / "policies"
+    auto_index_policies: bool = True  # index data/policies on startup if nothing is indexed yet
 
     model_config = SettingsConfigDict(env_file=".env")
 

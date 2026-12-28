@@ -7,6 +7,8 @@ from app.db import get_db
 from app.llm.client import LLMClient
 from app.models import User, UserRole
 from app.security import decode_access_token
+from app.rag.embeddings import get_embedder
+from app.services.coverage import CoverageService
 from app.services.extraction import ExtractionService
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/login")
@@ -14,6 +16,10 @@ oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/login")
 
 def get_extraction_service() -> ExtractionService:
     return ExtractionService(LLMClient())
+
+
+def get_coverage_service() -> CoverageService:
+    return CoverageService(LLMClient(), get_embedder())
 
 
 def get_current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(get_db)) -> User:

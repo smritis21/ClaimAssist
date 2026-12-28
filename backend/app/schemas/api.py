@@ -65,6 +65,7 @@ class ClaimOut(BaseModel):
 class HandlerClaimOut(ClaimOut):
     policyholder_name: str
     ai_summary: Optional[str]
+    coverage_assessment: Optional[dict]
     decisions: list[DecisionOut]
 
     @classmethod
@@ -74,6 +75,7 @@ class HandlerClaimOut(ClaimOut):
             **base,
             policyholder_name=claim.user.name,
             ai_summary=claim.ai_summary,
+            coverage_assessment=claim.coverage_assessment,
             decisions=[DecisionOut(action=d.action, reason=d.reason, decided_at=d.decided_at)
                        for d in sorted(claim.decisions, key=lambda d: d.id)],
         )
@@ -114,3 +116,20 @@ class AuditEntryOut(BaseModel):
     def from_entry(cls, entry: AuditLog) -> "AuditEntryOut":
         return cls(id=entry.id, claim_id=entry.claim_id, actor=entry.actor,
                    event_type=entry.event_type, details=entry.details, created_at=entry.created_at)
+
+
+class PolicyIn(BaseModel):
+    """US-10: a policy document to index. Clauses start with '## <ID> <title>', e.g. '## M-2.1 Collision damage'."""
+
+    name: str = Field(..., min_length=1, max_length=200)
+    claim_type: str = Field(..., pattern="^(motor|home|travel|other|general)$")
+    content: str = Field(..., min_length=20, max_length=200_000)
+
+
+class PolicyOut(BaseModel):
+    id: int
+    name: str
+    claim_type: str
+    clause_ids: list[str]
+    embedding_model: Optional[str]
+    created_at: datetime

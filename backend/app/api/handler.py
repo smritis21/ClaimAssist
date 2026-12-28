@@ -3,12 +3,14 @@ from pydantic import ValidationError
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.api.deps import require_handler
+from app.api.claims import run_coverage_check
+from app.api.deps import get_coverage_service, require_handler
 from app.db import get_db
 from app.models import Claim, ClaimStatus, Decision, User
 from app.schemas.api import DecisionAction, DecisionIn, HandlerClaimOut
 from app.schemas.claim import ExtractedClaim
 from app.services.audit import log_event
+from app.services.coverage import CoverageService
 
 router = APIRouter(prefix="/handler/claims", tags=["claims handler"])
 
@@ -87,4 +89,15 @@ def decide(claim_id: int, body: DecisionIn, db: Session = Depends(get_db),
     log_event(db, claim.id, f"user:{handler.id}", "handler_decision", details)
     db.commit()
     db.refresh(claim)
+    return HandlerClaimOut.from_claim(claim)
+
+
+@router.post("/{claim_id}/coverage-check", response_model=HandlerClaimOut)
+def rerun_coverage_check(claim_id: int, db: Session = Depends(get_db),
+                         handler: User = Depends(require_handler),
+                         coverage: CoverageService = Depends(get_coverage_service)):
+    """US-07: run the policy check again, e.g. after editing fields or indexing a new policy."""
+    claim = _get_claim(db, claim_id)
+    run_coverage_check(db, claim, coverage)
+    db.commit()
     return HandlerClaimOut.from_claim(claim)

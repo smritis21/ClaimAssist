@@ -3,12 +3,13 @@ from pydantic import ValidationError
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.api.deps import get_extraction_service, require_policyholder
+from app.api.deps import get_coverage_service, get_extraction_service, require_policyholder
 from app.db import get_db
 from app.models import Claim, ClaimStatus, User
 from app.schemas.api import AnswersIn, ClaimOut, ClaimUpdate
 from app.schemas.claim import ClaimDescription, ExtractedClaim
 from app.services.audit import log_event
+from app.services.coverage import CoverageService
 from app.services.extraction import ExtractionError, ExtractionService
 
 router = APIRouter(prefix="/claims", tags=["claims"])
@@ -21,6 +22,19 @@ def _get_own_claim(db: Session, claim_id: int, user: User) -> Claim:
     if claim is None or claim.user_id != user.id:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Claim not found")
     return claim
+
+
+def run_coverage_check(db: Session, claim: Claim, coverage: CoverageService) -> None:
+    """US-07: check the claim against the policy and log which clauses the AI used."""
+    extracted = ExtractedClaim.model_validate(claim.extracted)
+    claim.coverage_assessment = coverage.assess(db, extracted, claim.original_text, claim.answers_text)
+    log_event(db, claim.id, "ai", "ai_coverage_check", {
+        "indication": claim.coverage_assessment["indication"],
+        "retrieved": [c["clause_id"] for c in claim.coverage_assessment["retrieved"]],
+        "cited": [c["clause_id"] for c in claim.coverage_assessment["clauses"]],
+        "dropped": claim.coverage_assessment.get("dropped", 0),
+        "embedding_model": claim.coverage_assessment["embedding_model"],
+    })
 
 
 def _require_editable(claim: Claim) -> None:
@@ -101,7 +115,8 @@ def edit_claim(claim_id: int, body: ClaimUpdate, db: Session = Depends(get_db),
 @router.post("/{claim_id}/submit", response_model=ClaimOut)
 def submit_claim(claim_id: int, db: Session = Depends(get_db),
                  user: User = Depends(require_policyholder),
-                 service: ExtractionService = Depends(get_extraction_service)):
+                 service: ExtractionService = Depends(get_extraction_service),
+                 coverage: CoverageService = Depends(get_coverage_service)):
     """US-04: submit a complete claim. Incomplete claims cannot be submitted (US-02)."""
     claim = _get_own_claim(db, claim_id, user)
     _require_editable(claim)
@@ -114,6 +129,7 @@ def submit_claim(claim_id: int, db: Session = Depends(get_db),
     log_event(db, claim.id, f"user:{user.id}", "claim_submitted")
     claim.ai_summary = service.summarize(ExtractedClaim.model_validate(claim.extracted))
     log_event(db, claim.id, "ai", "ai_summary", {"summary": claim.ai_summary})
+    run_coverage_check(db, claim, coverage)
     db.commit()
     return ClaimOut.from_claim(claim)
 

@@ -116,7 +116,7 @@ def test_audit_log_is_admin_only_and_complete(client):
     assert client.get("/admin/audit-log", headers=client.handler).status_code == 403
     events = [e["event_type"] for e in
               client.get(f"/admin/audit-log?claim_id={claim_id}", headers=client.admin).json()]
-    assert events == ["claim_created", "ai_extraction", "claim_submitted", "ai_summary", "handler_decision"]
+    assert events == ["claim_created", "ai_extraction", "claim_submitted", "ai_summary", "ai_coverage_check", "handler_decision"]
 
 
 def test_audit_entries_cannot_be_changed_or_deleted(client, db):

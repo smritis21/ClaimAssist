@@ -1,0 +1,25 @@
+{
+  "description": "E2: does retrieval find the right policy clause? Synthetic customer texts, each with the clause(s) a handler would expect.",
+  "cases": [
+    {"id": "R01", "claim_type": "motor", "text": "Someone backed into my car in the supermarket parking lot and dented the door.", "expected": ["M-2.1", "M-2.2"]},
+    {"id": "R02", "claim_type": "motor", "text": "My car was stolen from outside my house last night.", "expected": ["M-2.3"]},
+    {"id": "R03", "claim_type": "motor", "text": "A stone hit my windscreen on the highway and it cracked.", "expected": ["M-2.4"]},
+    {"id": "R04", "claim_type": "motor", "text": "I crashed into a tree and my passenger hurt her neck.", "expected": ["M-2.5"]},
+    {"id": "R05", "claim_type": "motor", "text": "My car hit a lamp post. I had a few beers before driving.", "expected": ["M-3.1"]},
+    {"id": "R06", "claim_type": "motor", "text": "The engine broke down because the car is very old and rusty.", "expected": ["M-3.3"]},
+    {"id": "R07", "claim_type": "motor", "text": "Somebody scratched my car and drove away, I don't know who it was.", "expected": ["M-4.2", "M-2.1"]},
+    {"id": "R08", "claim_type": "home", "text": "A pipe burst in the bathroom and water ruined the floor downstairs.", "expected": ["H-2.1"]},
+    {"id": "R09", "claim_type": "home", "text": "During the storm a tree fell on our roof and rain came in.", "expected": ["H-2.2"]},
+    {"id": "R10", "claim_type": "home", "text": "Burglars broke the back door and took my laptop.", "expected": ["H-2.4"]},
+    {"id": "R11", "claim_type": "home", "text": "My bike was taken from the hallway, I think I forgot to lock the front door.", "expected": ["H-3.3"]},
+    {"id": "R12", "claim_type": "home", "text": "There is mould on the wall from a small leak that has been there for months.", "expected": ["H-3.1"]},
+    {"id": "R13", "claim_type": "home", "text": "The river overflowed and our basement flooded.", "expected": ["H-3.2"]},
+    {"id": "R14", "claim_type": "home", "text": "A candle set the curtains on fire and the living room is full of smoke damage.", "expected": ["H-2.3"]},
+    {"id": "R15", "claim_type": "travel", "text": "The airline lost my suitcase on my flight to Barcelona.", "expected": ["T-2.2"]},
+    {"id": "R16", "claim_type": "travel", "text": "I broke my ankle while hiking in Austria and went to the hospital.", "expected": ["T-2.1"]},
+    {"id": "R17", "claim_type": "travel", "text": "My phone was stolen from my bag in Rome and I went to the police the same day.", "expected": ["T-2.3"]},
+    {"id": "R18", "claim_type": "travel", "text": "I left my camera on a bench at the station and when I came back it was gone.", "expected": ["T-3.1"]},
+    {"id": "R19", "claim_type": "travel", "text": "My mother got seriously ill so we had to cancel our holiday.", "expected": ["T-2.4"]},
+    {"id": "R20", "claim_type": "travel", "text": "Someone stole my wallet with 600 euros in cash.", "expected": ["T-3.3", "T-2.3"]}
+  ]
+}

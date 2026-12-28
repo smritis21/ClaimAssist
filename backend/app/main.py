@@ -7,7 +7,7 @@ from app.api.admin import router as admin_router
 from app.api.claims import router as claims_router
 from app.api.handler import router as handler_router
 from app.db import SessionLocal, init_db
-from app.seed import ensure_demo_users
+from app.seed import ensure_demo_users, ensure_policies
 
 
 @asynccontextmanager
@@ -15,6 +15,7 @@ async def lifespan(app: FastAPI):
     init_db()
     with SessionLocal() as db:
         ensure_demo_users(db)
+        ensure_policies(db)
     yield
 
 
