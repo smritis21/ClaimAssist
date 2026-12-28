@@ -6,12 +6,15 @@ AI-assisted insurance claims intake. A policyholder describes the damage in thei
 
 **AI assists, humans decide.** The AI never approves or rejects a claim, every AI step is logged, and every policy reference the AI gives is checked against the real policy text before a handler sees it.
 
-![Claims handler view: AI summary, policy check with quoted clauses, and the handler's decision panel](docs/screenshots/08-handler-claim.png)
+![Home page: a Leiden canal street at dusk with a parallax effect](docs/screenshots/00-home.png)
+
+![Claims handler view: flags, AI summary, policy check with quoted clauses](docs/screenshots/08-handler-claim.png)
 
 ## What it does
 
 | Who | What they can do | User stories |
 |---|---|---|
+| Visitor | Read how it works on the home page, and create a policyholder account. | |
 | Policyholder | Describe what happened in free text. The AI extracts the claim type, date, location, damage, third party and injuries. | US-01 |
 | | Answer short follow-up questions about anything missing, including what the policy requires (for example the other driver's details or a police report number). Incomplete claims can't be submitted. | US-02 |
 | | Add photos of the damage (JPEG, PNG or WebP, checked by content, not by file name). | US-03 |
@@ -30,7 +33,7 @@ AI-assisted insurance claims intake. A policyholder describes the damage in thei
 <td><img src="docs/screenshots/07-handler-queue.png" alt="Claims queue with AI summaries and policy check results"></td>
 </tr>
 <tr>
-<td><img src="docs/screenshots/10-policyholder-info-needed.png" alt="Policyholder sees the handler's request and the claim's progress"></td>
+<td><img src="docs/screenshots/01-login.png" alt="Sign-in page with the street scene"></td>
 <td><img src="docs/screenshots/11-admin-audit.png" alt="Admin audit log, AI steps marked"></td>
 </tr>
 </table>
@@ -136,13 +139,18 @@ Deploying to Render, and all settings, are described in [docs/DEPLOYMENT.md](doc
 
 ```bash
 cd backend
-python -m pytest                                   # 101 tests, fake LLMs, no API calls
+python -m pytest                                   # 104 tests, fake LLMs, no API calls
 python -m scripts.evaluate_extraction              # E1, real LLM
 python -m scripts.evaluate_retrieval               # E2, no LLM
 python -m scripts.evaluate_coverage                # E3, real LLM
 python -m scripts.evaluate_guards                  # E4 (add --ai for the classifier), E5 with --images DIR
-python -m scripts.e2e_swagger                      # Selenium walk-through of the whole flow in Swagger UI
+python -m scripts.e2e_swagger                      # Selenium walk-through of the API in Swagger UI
+python -m scripts.ui_walkthrough                   # Selenium walk-through of the whole test plan in the real app
 ```
+
+`ui_walkthrough` follows [the manual test plan](docs/MANUAL_TEST_PLAN.md) in a visible Chrome window. It shows a caption for each test and saves a screenshot of every check: 75 checks covering the home page, sign-up, roles, the full claim flow, the fraud flags, photo rules and admin.
+
+![Selenium walk-through with on-screen captions](docs/screenshots/15-walkthrough.png)
 
 CI runs on every push:
 - the backend tests on SQLite and on PostgreSQL + pgvector
@@ -164,7 +172,7 @@ backend/
     services/    extraction, follow-up questions, policy check, photos, audit, risk flags
   scripts/       evaluations (E1-E3), policy indexing, Selenium end-to-end check
   tests/
-frontend/        React + TypeScript (Vite)
+frontend/        React + TypeScript (Vite): home page with parallax scene, sign-in/sign-up, the app
 data/
   policies/      three synthetic policies: motor, home, travel
   test_claims/   evaluation sets

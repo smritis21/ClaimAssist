@@ -1,5 +1,6 @@
 import { Navigate, NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth";
+import { Logo } from "./PublicNav";
 
 const NAV = {
   policyholder: [{ to: "/claims", label: "My claims" }, { to: "/claims/new", label: "Report damage" }],
@@ -17,7 +18,7 @@ export function Layout() {
     <div className={`app app-${session.role}`}>
       <a className="skip" href="#main">Skip to content</a>
       <header className="topbar">
-        <span className="brand">ClaimAssist</span>
+        <Logo />
         <nav aria-label="Main">
           {NAV[session.role].map((item) => (
             <NavLink key={item.to} to={item.to} end>{item.label}</NavLink>
@@ -26,7 +27,7 @@ export function Layout() {
         <div className="who">
           <span>{session.name}</span>
           <span className="muted">{ROLE_NAME[session.role]}</span>
-          <button type="button" className="link-button" onClick={() => { logout(); navigate("/login"); }}>
+          <button type="button" className="link-button" onClick={() => { logout(); navigate("/"); }}>
             Sign out
           </button>
         </div>

@@ -2,6 +2,7 @@ import "@fontsource/ibm-plex-sans/400.css";
 import "@fontsource/ibm-plex-sans/500.css";
 import "@fontsource/ibm-plex-sans/600.css";
 import "@fontsource/ibm-plex-serif/400.css";
+import "@fontsource/ibm-plex-serif/600.css";
 import "@fontsource/ibm-plex-serif/400-italic.css";
 import "./styles.css";
 import { StrictMode, type ReactElement } from "react";
@@ -11,6 +12,8 @@ import type { Role } from "./api/types";
 import { AuthProvider, homeFor, useAuth } from "./auth";
 import { Layout } from "./components/Layout";
 import { AuditLog } from "./pages/AuditLog";
+import { Home } from "./pages/Home";
+import { Signup } from "./pages/Signup";
 import { ClaimPage } from "./pages/ClaimPage";
 import { HandlerClaimPage } from "./pages/HandlerClaimPage";
 import { HandlerQueue } from "./pages/HandlerQueue";
@@ -26,9 +29,9 @@ function Only({ role, children }: { role: Role; children: ReactElement }) {
   return children;
 }
 
-function Home() {
+function NotFound() {
   const { session } = useAuth();
-  return <Navigate to={session ? homeFor(session.role) : "/login"} replace />;
+  return <Navigate to={session ? homeFor(session.role) : "/"} replace />;
 }
 
 createRoot(document.getElementById("root")!).render(
@@ -36,7 +39,9 @@ createRoot(document.getElementById("root")!).render(
     <AuthProvider>
       <BrowserRouter>
         <Routes>
+          <Route path="/" element={<Home />} />
           <Route path="/login" element={<Login />} />
+          <Route path="/signup" element={<Signup />} />
           <Route element={<Layout />}>
             <Route path="/claims" element={<Only role="policyholder"><MyClaims /></Only>} />
             <Route path="/claims/new" element={<Only role="policyholder"><NewClaim /></Only>} />
@@ -46,7 +51,7 @@ createRoot(document.getElementById("root")!).render(
             <Route path="/admin" element={<Only role="admin"><AuditLog /></Only>} />
             <Route path="/admin/policies" element={<Only role="admin"><Policies /></Only>} />
           </Route>
-          <Route path="*" element={<Home />} />
+          <Route path="*" element={<NotFound />} />
         </Routes>
       </BrowserRouter>
     </AuthProvider>

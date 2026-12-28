@@ -5,6 +5,7 @@ import type { Role, Session } from "./api/types";
 interface AuthValue {
   session: Session | null;
   login: (email: string, password: string) => Promise<Session>;
+  register: (name: string, email: string, password: string) => Promise<Session>;
   logout: () => void;
 }
 
@@ -20,9 +21,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => setUnauthorizedHandler(logout), [logout]);
 
-  const login = useCallback(async (email: string, password: string) => {
-    const form = new URLSearchParams({ username: email, password });
-    const token = await api.form<{ access_token: string; role: Role }>("/auth/login", form);
+  const start = useCallback(async (token: { access_token: string; role: Role }, email: string) => {
     saveSession({ token: token.access_token, role: token.role, name: "", email });
     const me = await api.get<{ name: string; email: string; role: Role }>("/auth/me");
     const next = { token: token.access_token, role: me.role, name: me.name, email: me.email };
@@ -31,7 +30,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return next;
   }, []);
 
-  return <AuthContext.Provider value={{ session, login, logout }}>{children}</AuthContext.Provider>;
+  const login = useCallback(async (email: string, password: string) => {
+    const form = new URLSearchParams({ username: email, password });
+    return start(await api.form<{ access_token: string; role: Role }>("/auth/login", form), email);
+  }, [start]);
+
+  const register = useCallback(async (name: string, email: string, password: string) => {
+    return start(await api.post<{ access_token: string; role: Role }>("/auth/register", { name, email, password }), email);
+  }, [start]);
+
+  return <AuthContext.Provider value={{ session, login, register, logout }}>{children}</AuthContext.Provider>;
 }
 
 export function useAuth(): AuthValue {
