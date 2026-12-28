@@ -1,3 +1,4 @@
+import pytest
 from fastapi.testclient import TestClient
 
 from app.config import settings
@@ -62,3 +63,32 @@ def test_database_url_from_a_hosting_provider_gets_the_driver_name():
 
     engine = _make_engine("postgres://user:pw@db.example.com:5432/claims")
     assert engine.url.drivername == "postgresql+psycopg"
+
+
+@pytest.fixture
+def client(db):
+    with TestClient(app) as c:
+        yield c
+
+
+def test_sign_up_creates_a_policyholder_who_can_file_claims(client):
+    r = client.post("/auth/register", json={"name": "Smriti  Test", "email": "New.User@Example.com",
+                                            "password": "leiden2027"})
+    assert r.status_code == 201 and r.json()["role"] == "policyholder"
+    me = client.get("/auth/me", headers={"Authorization": f"Bearer {r.json()['access_token']}"}).json()
+    assert me["email"] == "new.user@example.com" and me["name"] == "Smriti Test"
+    login = client.post("/auth/login", data={"username": "new.user@example.com", "password": "leiden2027"})
+    assert login.status_code == 200
+
+
+def test_sign_up_rejects_duplicates_and_weak_input(client):
+    body = {"name": "A Person", "email": "policyholder@claimassist.test", "password": "leiden2027"}
+    assert client.post("/auth/register", json=body).status_code == 409
+    for bad in ({"email": "not-an-email"}, {"password": "short1"}, {"password": "onlyletters"}, {"name": " "}):
+        assert client.post("/auth/register", json={**body, "email": "x@example.com", **bad}).status_code == 422
+
+
+def test_sign_up_cannot_choose_a_role(client):
+    r = client.post("/auth/register", json={"name": "Sneaky", "email": "sneaky@example.com",
+                                            "password": "leiden2027", "role": "admin"})
+    assert r.status_code == 201 and r.json()["role"] == "policyholder"
