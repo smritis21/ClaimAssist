@@ -224,3 +224,4 @@ __marimo__/
 
 # ClaimAssist local database
 *.db
+data/results/e2e/

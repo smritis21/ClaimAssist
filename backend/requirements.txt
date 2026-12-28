@@ -9,3 +9,4 @@ httpx
 pyjwt
 bcrypt
 python-multipart
+selenium
