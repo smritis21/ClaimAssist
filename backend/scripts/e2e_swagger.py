@@ -22,6 +22,18 @@ from selenium.webdriver.support.ui import WebDriverWait
 PASSWORD = "claimassist-demo"
 CLAIM_TEXT = ("On 20 December 2026 another driver hit my parked car on Breestraat in Leiden. "
               "The rear bumper is dented and the left tail light is broken. Nobody was hurt.")
+# Find an endpoint's block by its method and path text (works across Swagger UI versions).
+FIND_BLOCK_JS = """
+const [method, path] = arguments;
+for (const block of document.querySelectorAll('.opblock')) {
+  const m = block.querySelector('.opblock-summary-method');
+  const p = block.querySelector('.opblock-summary-path');
+  if (!m || !p) continue;
+  const text = p.textContent.replace(/[\\s\\u200b]/g, '');
+  if (m.textContent.trim().toUpperCase() === method && text === path) return block;
+}
+return null;
+"""
 SHOTS = Path(__file__).resolve().parents[2] / "data" / "results" / "e2e"
 
 
@@ -85,9 +97,7 @@ class Swagger:
 
     # ---------- run one endpoint ----------
     def call(self, method: str, path: str, params: dict | None = None, body: dict | None = None):
-        xpath = (f"//div[contains(@class,'opblock-{method.lower()}')]"
-                 f"[.//*[@data-path='{path}']]")
-        block = self.wait.until(EC.presence_of_element_located((By.XPATH, xpath)))
+        block = self.wait.until(lambda d: d.execute_script(FIND_BLOCK_JS, method.upper(), path))
         if "is-open" not in block.get_attribute("class"):
             self.click(block.find_element(By.CSS_SELECTOR, ".opblock-summary"))
         try_out = block.find_elements(By.CSS_SELECTOR, "button.try-out__btn")
