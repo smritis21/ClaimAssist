@@ -135,6 +135,20 @@ export function ClaimPage() {
         </AiNote>
       )}
 
+      {editable && claim.policy_requirements.some((r) => !r.satisfied) && (
+        <section className="block policy-needs">
+          <h2>What your policy needs</h2>
+          <ul>
+            {claim.policy_requirements.filter((r) => !r.satisfied).map((r) => (
+              <li key={r.key}>
+                <span className="policy-words">{r.reason}</span>
+                <span className="muted small">Policy clause {r.clause_ids.join(" and ")}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       <section className="block">
         <div className="row-between">
           <h2>What we understood</h2>
@@ -147,7 +161,7 @@ export function ClaimPage() {
                             busy={busy === "save"} />
         ) : (
           <>
-            <ClaimFieldList extracted={claim.extracted} missing={missing} />
+            <ClaimFieldList extracted={claim.extracted} missing={missing} requirements={claim.policy_requirements} />
             {editable && <p className="muted small">The AI filled these in from your description. Check them before you submit.</p>}
           </>
         )}

@@ -13,6 +13,7 @@ COMPLETE = {
     "claim_type": "motor", "incident_date": "2026-12-20", "location": "Leiden",
     "damage_description": "Dented bumper", "third_party_involved": "yes",
     "injuries": "no", "estimated_severity": "low",
+    "incident_kind": "collision", "other_party": "Jan de Vries, plate 12-ABC-3",
 }
 VAGUE = {
     "claim_type": None, "incident_date": None, "location": None,
@@ -36,7 +37,7 @@ class RoutingFakeLLM:
         if "check an insurance claim against policy clauses" in system_prompt:
             return self.coverage
         if "complete their claim" in system_prompt:
-            missing = user_prompt.replace("Missing details: ", "").split(", ")
+            missing = user_prompt.splitlines()[0].replace("Missing details: ", "").split(", ")
             return {"questions": [f"Question about {m}?" for m in missing]}
         response = self.extractions.pop(0)
         if isinstance(response, Exception):
@@ -138,3 +139,14 @@ def test_ai_failure_returns_502(client):
 def test_description_too_short_is_rejected(client):
     r = client.post("/claims", json={"text": "hi"})
     assert r.status_code == 422
+
+
+def test_claim_shows_which_policy_requirement_is_missing(client):
+    client.fake.extractions.append({**COMPLETE, "other_party": None})
+    created = client.post("/claims", json={"text": "Someone hit my car in Leiden and drove off."}).json()
+    assert created["missing_fields"] == ["other_party_or_report"]
+    [requirement] = created["policy_requirements"]
+    assert requirement["clause_ids"] == ["M-2.2", "M-4.2"] and requirement["satisfied"] is False
+    assert client.post(f"/claims/{created['id']}/submit").status_code == 400
+    fixed = client.put(f"/claims/{created['id']}", json={"report_reference": "2026-LEI-4471"}).json()
+    assert fixed["missing_fields"] == [] and fixed["policy_requirements"][0]["satisfied"] is True

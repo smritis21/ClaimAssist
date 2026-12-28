@@ -22,7 +22,8 @@ from selenium.webdriver.support.ui import WebDriverWait
 
 PASSWORD = "claimassist-demo"
 CLAIM_TEXT = ("On 20 December 2026 another driver hit my parked car on Breestraat in Leiden. "
-              "The rear bumper is dented and the left tail light is broken. Nobody was hurt.")
+              "The rear bumper is dented and the left tail light is broken. Nobody was hurt. "
+              "I didn't see the driver, so I reported it to the police: report number 2026-LEI-4471.")
 # Find an endpoint's block by its method and path text (works across Swagger UI versions).
 FIND_BLOCK_JS = """
 const [method, path] = arguments;
@@ -150,7 +151,8 @@ def run(sw: Swagger):
     if claim["missing_fields"]:
         sw.check("Fill in what the AI missed", 200, "PUT", "/claims/{claim_id}", params={"claim_id": claim_id},
                  body={"claim_type": "motor", "incident_date": "2026-12-20", "location": "Breestraat, Leiden",
-                       "damage_description": "Dented rear bumper, broken tail light", "injuries": "no"})
+                       "damage_description": "Dented rear bumper, broken tail light", "injuries": "no",
+                       "report_reference": "2026-LEI-4471"})
     sw.check("Submit claim", 200, "POST", "/claims/{claim_id}/submit", params={"claim_id": claim_id})
 
     print("\n-- Handler reviews it --")

@@ -126,7 +126,7 @@ export function HandlerClaimPage() {
             {editing
               ? <ClaimFieldEditor extracted={claim.extracted} onSave={saveEdit} onCancel={() => setEditing(false)}
                                   saveLabel="Save correction" busy={busy === "edit"} />
-              : <ClaimFieldList extracted={claim.extracted} />}
+              : <ClaimFieldList extracted={claim.extracted} requirements={claim.policy_requirements} />}
           </section>
 
           <section className="block">

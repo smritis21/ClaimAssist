@@ -1,21 +1,36 @@
 import { useState, type FormEvent } from "react";
-import { FIELD_LABEL, displayValue } from "../api/labels";
-import type { Extracted } from "../api/types";
+import { FIELD_LABEL, INCIDENT_KINDS, REQUIREMENT_FIELDS, displayValue } from "../api/labels";
+import type { Extracted, PolicyRequirement } from "../api/types";
 
 const ORDER: (keyof Extracted)[] = [
-  "claim_type", "incident_date", "location", "damage_description",
-  "third_party_involved", "injuries", "estimated_severity",
+  "claim_type", "incident_kind", "incident_date", "location", "damage_description",
+  "third_party_involved", "injuries", "estimated_severity", "other_party", "report_reference",
 ];
+const POLICY_FIELDS = new Set<keyof Extracted>(["other_party", "report_reference"]);
 
-export function ClaimFieldList({ extracted, missing = [] }: { extracted: Extracted; missing?: string[] }) {
+export function ClaimFieldList({ extracted, missing = [], requirements = [] }: {
+  extracted: Extracted;
+  missing?: string[];
+  requirements?: PolicyRequirement[];
+}) {
+  const asked = new Set(requirements.flatMap((r) => REQUIREMENT_FIELDS[r.key] ?? []));
+  const stillNeeded = new Set([
+    ...missing,
+    ...requirements.filter((r) => !r.satisfied).flatMap((r) => REQUIREMENT_FIELDS[r.key] ?? []),
+  ]);
+  // Show the policy fields only when the policy asks for them or they have a value.
+  const shown = ORDER.filter((f) => !POLICY_FIELDS.has(f) || asked.has(f) || extracted[f]);
   return (
     <dl className="fields">
-      {ORDER.map((field) => (
-        <div key={field} className={missing.includes(field) ? "field-missing" : undefined}>
-          <dt>{FIELD_LABEL[field]}</dt>
-          <dd>{missing.includes(field) ? "Still needed" : displayValue(field, extracted[field])}</dd>
-        </div>
-      ))}
+      {shown.map((field) => {
+        const needed = stillNeeded.has(field) && !extracted[field];
+        return (
+          <div key={field} className={needed ? "field-missing" : undefined}>
+            <dt>{FIELD_LABEL[field]}</dt>
+            <dd>{needed ? "Still needed" : displayValue(field, extracted[field])}</dd>
+          </div>
+        );
+      })}
     </dl>
   );
 }
@@ -31,6 +46,9 @@ function toDraft(e: Extracted): Draft {
     third_party_involved: e.third_party_involved,
     injuries: e.injuries,
     estimated_severity: e.estimated_severity ?? "",
+    incident_kind: e.incident_kind ?? "",
+    other_party: e.other_party ?? "",
+    report_reference: e.report_reference ?? "",
   };
 }
 
@@ -70,6 +88,13 @@ export function ClaimFieldEditor({ extracted, onSave, onCancel, saveLabel = "Sav
         </select>
       </label>
       <label>
+        {FIELD_LABEL.incident_kind}
+        <select value={draft.incident_kind} onChange={set("incident_kind")}>
+          <option value="">Not sure</option>
+          {INCIDENT_KINDS.map((k) => <option key={k} value={k}>{displayValue("incident_kind", k)}</option>)}
+        </select>
+      </label>
+      <label>
         {FIELD_LABEL.incident_date}
         <input type="date" max={today} value={draft.incident_date} onChange={set("incident_date")} />
       </label>
@@ -99,6 +124,16 @@ export function ClaimFieldEditor({ extracted, onSave, onCancel, saveLabel = "Sav
           <option value="medium">Medium</option>
           <option value="high">High</option>
         </select>
+      </label>
+      <label className="wide">
+        {FIELD_LABEL.other_party}
+        <input value={draft.other_party} maxLength={300} placeholder="Name, licence plate or insurer, if known"
+               onChange={set("other_party")} />
+      </label>
+      <label>
+        {FIELD_LABEL.report_reference}
+        <input value={draft.report_reference} maxLength={100} placeholder="Police or airline report"
+               onChange={set("report_reference")} />
       </label>
       <div className="actions wide">
         <button type="submit" className="primary" disabled={busy}>{busy ? "Saving…" : saveLabel}</button>

@@ -10,6 +10,16 @@ export interface Extracted {
   third_party_involved: YesNoUnknown;
   injuries: YesNoUnknown;
   estimated_severity: "low" | "medium" | "high" | null;
+  incident_kind: string | null;
+  other_party: string | null;
+  report_reference: string | null;
+}
+
+export interface PolicyRequirement {
+  key: string;
+  clause_ids: string[];
+  reason: string;
+  satisfied: boolean;
 }
 
 export interface DecisionInfo {
@@ -39,6 +49,7 @@ export interface Claim {
   answers_text: string | null;
   extracted: Extracted;
   missing_fields: string[];
+  policy_requirements: PolicyRequirement[];
   follow_up_questions: string[];
   latest_decision: DecisionInfo | null;
   photos: Photo[];

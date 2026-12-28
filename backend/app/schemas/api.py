@@ -5,7 +5,8 @@ from typing import Optional
 from pydantic import BaseModel, Field, model_validator
 
 from app.models import AuditLog, Claim
-from app.schemas.claim import ClaimType, ExtractedClaim, Severity, YesNoUnknown
+from app.schemas.claim import ClaimType, ExtractedClaim, IncidentKind, Severity, YesNoUnknown
+from app.schemas.requirements import requirement_status
 
 
 class AnswersIn(BaseModel):
@@ -24,6 +25,9 @@ class ClaimUpdate(BaseModel):
     third_party_involved: Optional[YesNoUnknown] = None
     injuries: Optional[YesNoUnknown] = None
     estimated_severity: Optional[Severity] = None
+    incident_kind: Optional[IncidentKind] = None
+    other_party: Optional[str] = Field(None, max_length=300)
+    report_reference: Optional[str] = Field(None, max_length=100)
 
 
 class DecisionOut(BaseModel):
@@ -86,6 +90,7 @@ class ClaimOut(BaseModel):
     answers_text: Optional[str]
     extracted: dict
     missing_fields: list[str]
+    policy_requirements: list[dict]
     follow_up_questions: list[str]
     latest_decision: Optional[DecisionOut]
     photos: list[PhotoOut]
@@ -94,7 +99,8 @@ class ClaimOut(BaseModel):
 
     @classmethod
     def from_claim(cls, claim: Claim) -> "ClaimOut":
-        missing = ExtractedClaim.model_validate(claim.extracted).missing_fields()
+        extracted = ExtractedClaim.model_validate(claim.extracted)
+        missing = extracted.missing_fields()
         decisions = [d for d in claim.decisions if d.action != "edit"]
         latest = max(decisions, key=lambda d: (d.decided_at, d.id), default=None)
         return cls(
@@ -104,6 +110,7 @@ class ClaimOut(BaseModel):
             answers_text=claim.answers_text,
             extracted=claim.extracted,
             missing_fields=missing,
+            policy_requirements=requirement_status(extracted),
             follow_up_questions=claim.follow_up_questions if missing else [],
             latest_decision=DecisionOut(action=latest.action, reason=latest.reason,
                                         decided_at=latest.decided_at) if latest else None,

@@ -21,6 +21,7 @@ COMPLETE = {
     "claim_type": "motor", "incident_date": "2026-12-20",
     "location": "Leiden", "damage_description": "Dented bumper",
     "third_party_involved": "yes", "injuries": "no", "estimated_severity": "low",
+    "incident_kind": "collision", "other_party": "Jan de Vries, plate 12-ABC-3",
 }
 
 

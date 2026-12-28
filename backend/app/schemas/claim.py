@@ -18,6 +18,21 @@ class Severity(str, Enum):
     HIGH = "high"
 
 
+class IncidentKind(str, Enum):
+    COLLISION = "collision"
+    THEFT = "theft"
+    VANDALISM = "vandalism"
+    GLASS = "glass"
+    WATER = "water"
+    STORM = "storm"
+    FIRE = "fire"
+    BURGLARY = "burglary"
+    LOST_LUGGAGE = "lost_luggage"
+    MEDICAL = "medical"
+    CANCELLATION = "cancellation"
+    OTHER = "other"
+
+
 class YesNoUnknown(str, Enum):
     YES = "yes"
     NO = "no"
@@ -40,6 +55,10 @@ class ExtractedClaim(BaseModel):
     third_party_involved: YesNoUnknown = YesNoUnknown.UNKNOWN
     injuries: YesNoUnknown = YesNoUnknown.UNKNOWN
     estimated_severity: Optional[Severity] = None
+    # Facts the policy asks for (see app/schemas/requirements.py)
+    incident_kind: Optional[IncidentKind] = None
+    other_party: Optional[str] = Field(None, max_length=300)
+    report_reference: Optional[str] = Field(None, max_length=100)
 
     @field_validator("incident_date")
     @classmethod
@@ -59,6 +78,12 @@ class ExtractedClaim(BaseModel):
                 missing.append(field)
         if self.injuries == YesNoUnknown.UNKNOWN:
             missing.append("injuries")
+        # What the policy requires for this kind of claim (e.g. a police report for theft).
+        from app.schemas.requirements import applicable_requirements
+
+        for requirement in applicable_requirements(self):
+            if not requirement.satisfied(self) and requirement.key not in missing:
+                missing.append(requirement.key)
         return missing
 
     @property

@@ -13,7 +13,7 @@ AI-assisted insurance claims intake. A policyholder describes the damage in thei
 | Who | What they can do | User stories |
 |---|---|---|
 | Policyholder | Describe what happened in free text. The AI extracts the claim type, date, location, damage, third party and injuries. | US-01 |
-| | Answer short follow-up questions about anything missing. Incomplete claims can't be submitted. | US-02 |
+| | Answer short follow-up questions about anything missing, including what the policy requires (for example the other driver's details or a police report number). Incomplete claims can't be submitted. | US-02 |
 | | Add photos of the damage (JPEG, PNG or WebP, checked by content, not by file name). | US-03 |
 | | Check and correct what the AI understood, then submit. | US-04 |
 | | Follow the claim's progress and read the handler's reason for a decision. | US-05 |
@@ -50,6 +50,8 @@ flowchart LR
 ```
 
 **Claim intake.** The LLM returns JSON at temperature 0. Pydantic validates it, for example rejecting dates in the future. If validation fails, the model gets one retry with the error message. Code, not the model, decides which fields are missing. The model only phrases the follow-up questions, and fixed fallback questions are used if it fails.
+
+**Policy requirements at intake.** Some clauses say what a claim needs. M-4.2, for example, requires a police report for a hit-and-run. These requirements are rules in code (`app/schemas/requirements.py`), each linked to its clause. The AI extracts the facts (what happened, who caused it, any report number) and phrases the question; code decides what is still missing. The policyholder sees which clause asks for it, so the handler gets a complete claim the first time instead of sending it back.
 
 **Policy check (retrieval-augmented generation):**
 1. **Retrieve.** Policies are split into one chunk per clause (`## M-2.1 Collision damage`). The claim is matched against the clauses of the policy for its type only. On PostgreSQL the ranking runs in the database with pgvector's cosine distance. On SQLite it runs in Python.
@@ -114,7 +116,7 @@ Deploying to Render, and all settings, are described in [docs/DEPLOYMENT.md](doc
 
 ```bash
 cd backend
-python -m pytest                                   # 62 tests, fake LLMs, no API calls
+python -m pytest                                   # 76 tests, fake LLMs, no API calls
 python -m scripts.evaluate_extraction              # E1, real LLM
 python -m scripts.evaluate_retrieval               # E2, no LLM
 python -m scripts.evaluate_coverage                # E3, real LLM

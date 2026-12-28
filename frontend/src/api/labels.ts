@@ -17,7 +17,25 @@ export const FIELD_LABEL: Record<string, string> = {
   third_party_involved: "Someone else involved",
   injuries: "Anyone hurt",
   estimated_severity: "Severity",
+  incident_kind: "What happened",
+  other_party: "Who caused it",
+  report_reference: "Report number",
+  other_party_or_report: "Other driver's details or a police report",
+  police_report: "Police report number",
+  airline_report: "Airline luggage report",
 };
+
+/** Which claim fields answer each policy requirement. */
+export const REQUIREMENT_FIELDS: Record<string, string[]> = {
+  other_party_or_report: ["other_party", "report_reference"],
+  police_report: ["report_reference"],
+  airline_report: ["report_reference"],
+};
+
+export const INCIDENT_KINDS = [
+  "collision", "theft", "vandalism", "glass", "water", "storm", "fire",
+  "burglary", "lost_luggage", "medical", "cancellation", "other",
+];
 
 export const INDICATION_LABEL: Record<Coverage["indication"], string> = {
   likely_covered: "Likely covered",
@@ -45,6 +63,6 @@ export function displayValue(field: string, value: unknown): string {
   if (value === null || value === undefined || value === "") return "Not given";
   if (field === "incident_date") return formatDate(String(value));
   if (value === "unknown") return "Not mentioned";
-  const text = String(value);
+  const text = String(value).replace(/_/g, " ");
   return text.charAt(0).toUpperCase() + text.slice(1);
 }

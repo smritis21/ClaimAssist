@@ -4,6 +4,7 @@ from pydantic import ValidationError
 
 from app.llm.client import LLMClient, LLMError
 from app.schemas.claim import ExtractedClaim
+from app.schemas.requirements import find_requirement
 from app.services.prompts import (
     EXTRACTION_SYSTEM_PROMPT,
     FOLLOW_UP_SYSTEM_PROMPT,
@@ -58,16 +59,28 @@ class ExtractionService:
         missing = claim.missing_fields()[:MAX_QUESTIONS]
         if not missing:
             return []
+        meanings = []
+        for field in missing:
+            requirement = find_requirement(claim, field)
+            if requirement:
+                meanings.append(f"- {field}: {requirement.meaning} (required by policy clause "
+                                f"{', '.join(requirement.clause_ids)})")
+        prompt = "Missing details: " + ", ".join(missing)
+        if meanings:
+            prompt += "\nMeaning of the policy details:\n" + "\n".join(meanings)
         try:
-            data = self.llm.complete_json(
-                FOLLOW_UP_SYSTEM_PROMPT, "Missing details: " + ", ".join(missing)
-            )
+            data = self.llm.complete_json(FOLLOW_UP_SYSTEM_PROMPT, prompt)
             questions = data.get("questions", [])
-            if len(questions) == len(missing):
+            if len(questions) == len(missing) and all(isinstance(q, str) and q.strip() for q in questions):
                 return questions
         except LLMError:
             pass
-        return [FALLBACK_QUESTIONS[field] for field in missing]
+        return [self._fallback_question(claim, field) for field in missing]
+
+    @staticmethod
+    def _fallback_question(claim: ExtractedClaim, field: str) -> str:
+        requirement = find_requirement(claim, field)
+        return requirement.question if requirement else FALLBACK_QUESTIONS[field]
 
     def summarize(self, claim: ExtractedClaim) -> str:
         """A short summary for the claims handler (US-06). Falls back to a plain template."""

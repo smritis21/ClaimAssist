@@ -10,6 +10,9 @@ Return ONLY a JSON object with exactly these keys:
 - "third_party_involved": "yes" if another person, vehicle, animal owner or company caused the damage or was involved (for example another driver, a thief, an airline); "no" if it was only the customer or nature (weather, an accident on their own); "unknown" if unclear
 - "injuries": "yes" if anyone was hurt, "no" if the customer says nobody was hurt, "unknown" if not mentioned
 - "estimated_severity": "low", "medium" or "high", or null if you cannot judge
+- "incident_kind": what happened: "collision", "theft", "vandalism", "glass" (broken window, windscreen, mirror or light only), "water", "storm", "fire", "burglary", "lost_luggage", "medical", "cancellation" or "other"; null if unclear
+- "other_party": who caused the damage, with any name, licence plate or insurer the customer gave (for example "Jan de Vries, plate 12-ABC-3"), or null if the customer does not know or did not say
+- "report_reference": a police report number or an airline luggage report reference, exactly as the customer gave it, or null. Never make one up.
 
 Rules:
 - Use ONLY information the customer gave. Never invent details.
@@ -17,7 +20,8 @@ Rules:
 - Keep text short and factual."""
 
 FOLLOW_UP_SYSTEM_PROMPT = """You help an insurance customer complete their claim.
-Write one short, friendly question for each missing detail listed.
+Write one short, friendly question for each missing detail listed, in the same order.
+Some details are required by the customer's policy; the meaning of each is given. Ask for exactly that.
 Return ONLY a JSON object: {"questions": ["...", "..."]}"""
 
 SUMMARY_SYSTEM_PROMPT = """You write a short summary of an insurance claim for a claims handler.
