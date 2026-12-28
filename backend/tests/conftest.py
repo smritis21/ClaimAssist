@@ -4,7 +4,8 @@ import tempfile
 # Test settings: must be set before the app is imported.
 os.environ.setdefault("GROQ_API_KEY", "test-key")
 os.environ.setdefault("LLM_MODEL", "test-model")
-os.environ["DATABASE_URL"] = "sqlite://"  # in-memory database
+# In-memory SQLite by default; set TEST_DATABASE_URL to run the same tests on PostgreSQL + pgvector.
+os.environ["DATABASE_URL"] = os.environ.get("TEST_DATABASE_URL", "sqlite://")
 os.environ["BCRYPT_ROUNDS"] = "4"  # fast password hashing in tests
 os.environ["AUTO_INDEX_POLICIES"] = "false"  # tests index the policies they need
 os.environ["EMBEDDER"] = "hashing"
@@ -12,7 +13,7 @@ os.environ["UPLOAD_DIR"] = tempfile.mkdtemp(prefix="claimassist-test-uploads-")
 
 import pytest  # noqa: E402
 
-from app.db import Base, SessionLocal, engine  # noqa: E402
+from app.db import Base, SessionLocal, engine, init_db  # noqa: E402
 from app.seed import ensure_demo_users  # noqa: E402
 import app.models  # noqa: E402,F401
 
@@ -21,7 +22,7 @@ import app.models  # noqa: E402,F401
 def db():
     """A fresh, empty database with demo users for every test."""
     Base.metadata.drop_all(bind=engine)
-    Base.metadata.create_all(bind=engine)
+    init_db()
     session = SessionLocal()
     ensure_demo_users(session)
     yield session

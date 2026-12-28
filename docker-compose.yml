@@ -1,0 +1,43 @@
+# Run everything:  docker compose up --build
+# Then open http://localhost:8080 (API docs at http://localhost:8000/docs).
+# Needs backend/.env with GROQ_API_KEY and LLM_MODEL.
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: claimassist
+      POSTGRES_PASSWORD: claimassist
+      POSTGRES_DB: claimassist
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U claimassist"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    env_file: backend/.env
+    environment:
+      DATABASE_URL: postgresql+psycopg://claimassist:claimassist@db:5432/claimassist
+    volumes:
+      - uploads:/srv/backend/uploads
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
+
+volumes:
+  pgdata:
+  uploads:

@@ -1,9 +1,10 @@
 from datetime import datetime
 
-from sqlalchemy import JSON, DateTime, ForeignKey, Integer, String, Text
+from sqlalchemy import DateTime, ForeignKey, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db import Base, utcnow
+from app.models.types import Embedding
 
 
 class PolicyDocument(Base):
@@ -24,8 +25,8 @@ class PolicyDocument(Base):
 class PolicyChunk(Base):
     """One clause of a policy, with its vector for searching.
 
-    The vector is stored as JSON so this runs on SQLite. On PostgreSQL this column
-    can become a pgvector column without changing the rest of the code.
+    On PostgreSQL the vector is a pgvector column; on SQLite (local development and tests)
+    it is stored as JSON.
     """
 
     __tablename__ = "policy_chunks"
@@ -35,7 +36,7 @@ class PolicyChunk(Base):
     clause_id: Mapped[str] = mapped_column(String(20))
     title: Mapped[str] = mapped_column(String(200))
     text: Mapped[str] = mapped_column(Text)
-    embedding: Mapped[list] = mapped_column(JSON)
+    embedding: Mapped[list] = mapped_column(Embedding)
     embedding_model: Mapped[str] = mapped_column(String(100))
 
     document: Mapped[PolicyDocument] = relationship(back_populates="chunks")

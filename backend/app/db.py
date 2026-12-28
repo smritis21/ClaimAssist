@@ -40,6 +40,11 @@ def init_db() -> None:
     """Create all tables if they do not exist yet."""
     from app import models  # noqa: F401  (registers the models)
 
+    if engine.dialect.name == "postgresql":
+        from sqlalchemy import text
+
+        with engine.begin() as connection:
+            connection.execute(text("CREATE EXTENSION IF NOT EXISTS vector"))
     Base.metadata.create_all(bind=engine)
     _add_missing_columns()
 

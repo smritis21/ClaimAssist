@@ -10,3 +10,5 @@ pyjwt
 bcrypt
 python-multipart
 selenium
+psycopg[binary]
+pgvector

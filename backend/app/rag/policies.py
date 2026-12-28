@@ -3,10 +3,11 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
-from sqlalchemy import select
+from sqlalchemy import Float, bindparam, select
 from sqlalchemy.orm import Session
 
 from app.models import PolicyChunk, PolicyDocument
+from app.models.types import Embedding
 from app.rag.embeddings import Embedder, cosine
 
 CLAUSE_HEADING = re.compile(r"^##\s+([A-Z]+-\d+(?:\.\d+)*)\s+(.+?)\s*$", re.MULTILINE)
@@ -81,10 +82,17 @@ def search(db: Session, embedder: Embedder, query: str, claim_type: str | None, 
                  .where(PolicyChunk.embedding_model == embedder.name))
     if claim_type:
         statement = statement.where(PolicyDocument.claim_type.in_([claim_type, "general"]))
-    rows = db.execute(statement).all()
-    if not rows:
-        return []
     query_vector = embedder.embed([query])[0]
+
+    if db.get_bind().dialect.name == "postgresql":
+        # pgvector: let the database rank by cosine distance (<=>) and return only the top k.
+        distance = PolicyChunk.embedding.op("<=>", return_type=Float)(
+            bindparam("query_vector", query_vector, type_=Embedding))
+        rows = db.execute(statement.add_columns(distance.label("distance")).order_by(distance).limit(k)).all()
+        return [SearchHit(chunk.clause_id, chunk.title, chunk.text, doc.name, 1.0 - float(dist))
+                for chunk, doc, dist in rows]
+
+    rows = db.execute(statement).all()
     hits = [SearchHit(chunk.clause_id, chunk.title, chunk.text, doc.name, cosine(query_vector, chunk.embedding))
             for chunk, doc in rows]
     hits.sort(key=lambda h: h.score, reverse=True)
