@@ -1,3 +1,5 @@
+import logging
+
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, status
 from fastapi.responses import FileResponse
 from pydantic import ValidationError
@@ -16,6 +18,8 @@ from app.guards.photos import ImageChecker, get_image_checker
 from app.services.photos import PhotoError, photo_file, save_photo
 from app.services.risk import add_flag, injection_summary
 from app.services.extraction import ExtractionError, ExtractionService
+
+logger = logging.getLogger("claimassist")
 
 router = APIRouter(prefix="/claims", tags=["claims"])
 
@@ -73,7 +77,8 @@ def create_claim(body: ClaimDescription, db: Session = Depends(get_db),
     """US-01: the policyholder describes what happened in their own words."""
     try:
         extracted = service.extract_claim(body.text)
-    except ExtractionError:
+    except ExtractionError as error:
+        logger.warning("Reading a new claim description failed: %s", error)
         raise HTTPException(status.HTTP_502_BAD_GATEWAY,
                             "The AI could not process your description. Please try again.")
     claim = Claim(user_id=user.id, original_text=body.text)
@@ -94,15 +99,18 @@ def answer_questions(claim_id: int, body: AnswersIn, db: Session = Depends(get_d
     claim = _get_own_claim(db, claim_id, user)
     _require_editable(claim)
     answers = f"{claim.answers_text}\n{body.answers}" if claim.answers_text else body.answers
-    try:
-        extracted = service.update_with_answers(claim.original_text, answers)
-    except ExtractionError:
-        raise HTTPException(status.HTTP_502_BAD_GATEWAY,
-                            "The AI could not process your answers. Please try again.")
+    # The answer is saved whatever happens: it's information for the handler, and losing it
+    # because the AI is busy would make the customer type it again.
     claim.answers_text = answers
     log_event(db, claim.id, f"user:{user.id}", "answers_given", {"answers": body.answers})
     _security_check(db, claim, service, body.answers, "answers")
-    _apply_extraction(db, claim, extracted, service)
+    try:
+        extracted = service.update_with_answers(claim.original_text, answers)
+    except ExtractionError as error:
+        logger.warning("Claim %s: re-reading the answers failed, keeping the previous details: %s", claim.id, error)
+        log_event(db, claim.id, "ai", "ai_extraction_failed", {"error": str(error)[:300]})
+    else:
+        _apply_extraction(db, claim, extracted, service)
     db.commit()
     return ClaimOut.from_claim(claim)
 

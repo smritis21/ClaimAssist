@@ -139,6 +139,17 @@ def test_ai_failure_returns_502(client):
     assert r.status_code == 502
 
 
+def test_answer_is_kept_when_the_ai_fails_to_reread_it(client, db):
+    claim_id = create(client, VAGUE).json()["id"]
+    client.fake.extractions.append(LLMError("rate limit"))
+    r = client.post(f"/claims/{claim_id}/answers", json={"answers": "The scratch is 20 cm long."})
+    assert r.status_code == 200
+    assert "20 cm" in r.json()["answers_text"]
+    assert r.json()["extracted"]["damage_description"] == "Stuff damaged"  # previous details kept
+    events = [e.event_type for e in db.scalars(select(AuditLog).where(AuditLog.claim_id == claim_id))]
+    assert "ai_extraction_failed" in events
+
+
 def test_description_too_short_is_rejected(client):
     r = client.post("/claims", json={"text": "hi"})
     assert r.status_code == 422

@@ -323,6 +323,9 @@ class Walkthrough:
         WebDriverWait(self.driver, 150).until(
             lambda d: not d.find_elements(By.XPATH, "//button[normalize-space(.)='Updating your claim…']"))
         self.sleep(0.5)
+        errors = [e.text for e in self.driver.find_elements(By.CSS_SELECTOR, ".error") if e.is_displayed()]
+        if errors:
+            self.say("The app showed an error: " + "; ".join(errors))
 
     def open_as_handler(self, claim_id: str):
         self.go("/handler")
@@ -618,7 +621,13 @@ class Walkthrough:
         self.step("E3", "Reply to the claims handler")
         self.type(self.find("#reply"), TEXT["E3"])
         self.click(self.button("Add to my claim"))
-        self.check(self.wait_text("20 cm", 150), "The reply appears under Added information")
+        WebDriverWait(self.driver, 150).until(
+            lambda d: not d.find_elements(By.XPATH, "//button[normalize-space(.)='Adding…']"))
+        self.sleep(0.5)
+        saved = any("20 cm" in b.text for b in self.driver.find_elements(By.CSS_SELECTOR, ".customer-words"))
+        errors = [e.text for e in self.driver.find_elements(By.CSS_SELECTOR, ".error") if e.is_displayed()]
+        self.check(saved and not errors, "The reply appears under Added information",
+                   note="; ".join(errors))
 
         self.step("E4", "Add a second photo")
         self.upload(self.image("headlight") or self.image("drawn"))
