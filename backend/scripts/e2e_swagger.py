@@ -99,9 +99,9 @@ class Swagger:
     def call(self, method: str, path: str, params: dict | None = None, body: dict | None = None):
         block = self.wait.until(lambda d: d.execute_script(FIND_BLOCK_JS, method.upper(), path))
         if "is-open" not in block.get_attribute("class"):
-            self.click(block.find_element(By.CSS_SELECTOR, ".opblock-summary"))
+            self.click(block.find_element(By.CSS_SELECTOR, "button.opblock-summary-control"))
         try_out = block.find_elements(By.CSS_SELECTOR, "button.try-out__btn")
-        if try_out and try_out[0].text.strip() == "Try it out":
+        if try_out and try_out[0].text.strip().startswith("Try it out"):
             self.click(try_out[0])
         for name, value in (params or {}).items():
             self.type_into(self.find(f"input[placeholder='{name}']", block), str(value))
@@ -113,9 +113,9 @@ class Swagger:
                 self.click(b)
         self.click(self.find("button.execute", block))
         status_cell = WebDriverWait(block, 90).until(lambda b: b.find_element(
-            By.CSS_SELECTOR, ".live-responses-table .response-col_status"))
+            By.CSS_SELECTOR, ".live-responses-table tbody .response-col_status"))
         code = int(status_cell.text.strip().split()[0])
-        text = block.find_element(By.CSS_SELECTOR, ".live-responses-table .response-col_description pre").text
+        text = block.find_element(By.CSS_SELECTOR, ".live-responses-table tbody .response-col_description pre.microlight").text
         try:
             data = json.loads(text)
         except ValueError:
