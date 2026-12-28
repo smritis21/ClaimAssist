@@ -83,3 +83,16 @@ def test_timeline_shows_human_steps_only(client):
     assert [t["label"] for t in timeline] == [
         "Claim started", "Submitted", "A claims handler started reviewing your claim", "More information needed"]
     assert timeline[-1]["detail"] == "Please add a photo."
+
+
+def test_policyholder_reply_after_request_shows_in_timeline(client):
+    claim_id = new_claim(client)
+    client.post(f"/claims/{claim_id}/submit", headers=client.policyholder)
+    client.post(f"/handler/claims/{claim_id}/decision", headers=client.handler,
+                json={"action": "request_info", "reason": "Licence plate of the other car?"})
+    client.fake.extractions.append(COMPLETE)
+    r = client.post(f"/claims/{claim_id}/answers", headers=client.policyholder, json={"answers": "It was AB-123-C."})
+    assert r.status_code == 200
+    client.post(f"/claims/{claim_id}/submit", headers=client.policyholder)
+    labels = [t["label"] for t in client.get(f"/claims/{claim_id}", headers=client.policyholder).json()["timeline"]]
+    assert labels[-2:] == ["You added information", "Submitted again"]

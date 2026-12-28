@@ -65,6 +65,9 @@ def build_timeline(claim: Claim) -> list[TimelineEntry]:
         elif e.event_type == "claim_submitted":
             submitted += 1
             entries.append(TimelineEntry(at=e.created_at, label="Submitted" if submitted == 1 else "Submitted again"))
+        elif e.event_type == "answers_given" and submitted:
+            entries.append(TimelineEntry(at=e.created_at, label="You added information",
+                                         detail=e.details.get("answers")))
         elif e.event_type == "photo_uploaded":
             entries.append(TimelineEntry(at=e.created_at, label="Photo added"))
         elif e.event_type == "review_started":

@@ -156,6 +156,8 @@ main { padding: 2rem 1.5rem 4rem; }
   padding: 1rem 1.25rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); margin: 1.5rem 0;
 }
 .submit-bar p { margin: 0; }
+.reply { background: var(--surface); border: 1px solid var(--info); border-radius: var(--radius); padding: 1.25rem; }
+.reply h2 { margin-bottom: 0.25rem; }
 .decision-banner { padding: 1rem 1.25rem; border-left: 4px solid var(--muted); background: var(--surface); margin: 1rem 0; }
 .decision-banner p { font-family: var(--serif); font-style: italic; margin: 0.25rem 0; }
 .decision-approve { border-left-color: var(--approve); }

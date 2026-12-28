@@ -92,13 +92,32 @@ export function ClaimPage() {
         <blockquote className="customer-words">{claim.original_text}</blockquote>
         {claim.answers_text && (
           <>
-            <h3>Your answers</h3>
+            <h3>{claim.status === "draft" ? "Your answers" : "Added information"}</h3>
             <blockquote className="customer-words">{claim.answers_text}</blockquote>
           </>
         )}
       </section>
 
-      {editable && missing.length > 0 && claim.follow_up_questions.length > 0 && (
+      {claim.status === "more_info_needed" && (
+        <section className="block reply">
+          <h2>Reply to the claims handler</h2>
+          {decision?.reason && <p className="muted">They asked: “{decision.reason}”</p>}
+          <form onSubmit={sendAnswers} className="stack">
+            <label htmlFor="reply" className="sr-only">Your reply</label>
+            <textarea id="reply" rows={4} maxLength={2000} required value={answers}
+                      placeholder="For example: the other driver's licence plate was AB-123-C."
+                      onChange={(e) => setAnswers(e.target.value)} />
+            <div>
+              <button type="submit" className="primary" disabled={!!busy || !answers.trim()}>
+                {busy === "answers" ? "Adding…" : "Add to my claim"}
+              </button>
+            </div>
+          </form>
+          <p className="muted small">You can also correct details or add photos below. Then click Submit again.</p>
+        </section>
+      )}
+
+      {editable && claim.status !== "more_info_needed" && missing.length > 0 && claim.follow_up_questions.length > 0 && (
         <AiNote title="A few questions to complete your claim">
           <ol className="questions">
             {claim.follow_up_questions.map((q) => <li key={q}>{q}</li>)}
