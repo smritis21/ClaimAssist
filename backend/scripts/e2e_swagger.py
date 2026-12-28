@@ -16,6 +16,7 @@ from pathlib import Path
 from selenium import webdriver
 from selenium.common.exceptions import TimeoutException
 from selenium.webdriver.common.by import By
+from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.ui import WebDriverWait
 
@@ -60,8 +61,13 @@ class Swagger:
         time.sleep(self.pause)
 
     def type_into(self, element, text: str):
-        element.clear()
+        # Swagger UI saves typed values after a short delay or on blur, so select all,
+        # type, then Tab out and wait before pressing Execute.
+        element.send_keys(Keys.CONTROL, "a")
+        element.send_keys(Keys.DELETE)
         element.send_keys(text)
+        element.send_keys(Keys.TAB)
+        time.sleep(0.5)
 
     def find(self, css: str, root=None):
         root = root or self.driver
