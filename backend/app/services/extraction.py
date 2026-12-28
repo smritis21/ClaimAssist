@@ -7,6 +7,7 @@ from app.schemas.claim import ExtractedClaim
 from app.config import settings
 from app.guards.injection import check_text, wrap_untrusted
 from app.schemas.requirements import find_requirement
+from app.services.rules import extract_with_rules
 from app.services.prompts import (
     EXTRACTION_SYSTEM_PROMPT,
     FOLLOW_UP_SYSTEM_PROMPT,
@@ -36,6 +37,7 @@ class ExtractionService:
     def __init__(self, llm: LLMClient, fast_llm: LLMClient | None = None):
         self.llm = llm                    # reading the claim: needs the strongest model
         self.fast_llm = fast_llm or llm   # follow-up questions, summaries, injection check
+        self.used_rules = False           # True after a demo-mode fallback to the rule-based reader
 
     def extract_claim(self, text: str, today: date | None = None) -> ExtractedClaim:
         """Turn the customer's text into a validated ExtractedClaim."""
@@ -54,6 +56,9 @@ class ExtractionService:
                     "Return corrected JSON."
                 )
             except LLMError as error:
+                if settings.demo_fallback:
+                    self.used_rules = True
+                    return extract_with_rules(text, today)
                 raise ExtractionError(str(error), busy=isinstance(error, RateLimited))
 
     def update_with_answers(self, original_text: str, answers: str) -> ExtractedClaim:

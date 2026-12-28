@@ -36,9 +36,21 @@ def field_correct(field, expected, predicted) -> bool:
     return expected == predicted
 
 
+class RulesOnly:
+    """Baseline: the rule-based reader used in demo mode, no LLM."""
+
+    def extract_claim(self, text, today=None):
+        from app.services.rules import extract_with_rules
+
+        return extract_with_rules(text, today)
+
+
 def main():
+    import sys
+
+    use_rules = "--rules" in sys.argv
     cases = json.loads(CASES_FILE.read_text(encoding="utf-8"))
-    service = ExtractionService(LLMClient())
+    service = RulesOnly() if use_rules else ExtractionService(LLMClient())
     correct = defaultdict(int)
     errors, failures = [], []
 
@@ -61,7 +73,8 @@ def main():
 
     total = len(cases)
     evaluated = total - len(failures)
-    print(f"\nExperiment E1 - extraction accuracy on {evaluated} of {total} claims\n")
+    print(f"\nExperiment E1 - extraction accuracy on {evaluated} of {total} claims"
+          f" ({'rule-based baseline' if use_rules else 'LLM'})\n")
     if evaluated == 0:
         print("  No claims could be evaluated.")
         return
@@ -80,7 +93,7 @@ def main():
 
     RESULTS_DIR.mkdir(exist_ok=True)
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
-    out = RESULTS_DIR / f"e1-extraction-{stamp}.json"
+    out = RESULTS_DIR / f"e1-extraction-{'rules-' if use_rules else ''}{stamp}.json"
     out.write_text(json.dumps({"total": total, "evaluated": evaluated, "overall_accuracy": overall,
                                "per_field": {f: correct[f] / evaluated for f in FIELDS},
                                "errors": errors, "failures": failures}, indent=2))

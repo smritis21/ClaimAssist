@@ -52,6 +52,7 @@ export interface Claim {
   policy_requirements: PolicyRequirement[];
   follow_up_questions: string[];
   latest_decision: DecisionInfo | null;
+  ai_note?: string | null;
   photos: Photo[];
   timeline: TimelineEntry[];
   created_at: string;

@@ -4,8 +4,11 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    groq_api_key: str
-    llm_model: str
+    groq_api_key: str = ""   # empty: no AI; only works with DEMO_FALLBACK=true
+    llm_model: str = ""
+    # Demo mode: if the AI is unavailable (no key, rate limit), read claims with simple rules instead of
+    # failing, and label those claims clearly. For a public demo; leave off when measuring the AI.
+    demo_fallback: bool = False
     # Optional second model for light tasks (injection check, follow-up questions, summaries).
     # Each Groq model has its own daily limit, so this spreads the load. Empty = use LLM_MODEL.
     llm_fast_model: str = ""

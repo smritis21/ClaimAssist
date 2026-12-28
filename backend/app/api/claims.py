@@ -60,11 +60,16 @@ def _security_check(db: Session, claim: Claim, service: ExtractionService, text:
         add_flag(claim, "prompt_injection", injection_summary(result), result)
 
 
+DEMO_NOTE = "The AI was unavailable, so simple rules read this claim. Check every detail."
+
+
 def _apply_extraction(db: Session, claim: Claim, extracted: ExtractedClaim,
                       service: ExtractionService) -> None:
+    claim.ai_note = DEMO_NOTE if service.used_rules else None
     claim.extracted = extracted.model_dump(mode="json")
     claim.follow_up_questions = service.follow_up_questions(extracted)
     log_event(db, claim.id, "ai", "ai_extraction", {
+        "mode": "rules (demo fallback)" if service.used_rules else "llm",
         "missing_fields": extracted.missing_fields(),
         "follow_up_questions": claim.follow_up_questions,
     })

@@ -28,6 +28,7 @@ class Claim(Base):
     follow_up_questions: Mapped[list] = mapped_column(JSON, default=list)
     ai_summary: Mapped[str | None] = mapped_column(Text, nullable=True)
     coverage_assessment: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    ai_note: Mapped[str | None] = mapped_column(String(300), nullable=True)  # e.g. read by rules in demo mode
     risk_flags: Mapped[list | None] = mapped_column(JSON, nullable=True)  # prompt injection, photo checks
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
     updated_at: Mapped[datetime] = mapped_column(

@@ -20,10 +20,12 @@ docker compose up --build
 
 1. In Render, choose **New > Blueprint** and select this repository.
 2. Fill in the values Render asks for:
-   - `GROQ_API_KEY` and `LLM_MODEL` for the API
+   - `GROQ_API_KEY` for the API (the models are already filled in)
    - `CORS_ORIGINS`: the frontend's URL, for example `https://claimassist-web.onrender.com`
    - `VITE_API_URL`: the API's URL, for example `https://claimassist-api.onrender.com`
 3. Render creates the database. The API enables pgvector and indexes the demo policies on first start.
+
+Groq's free tier allows about 100 requests a day per model. When that runs out, demo mode keeps the site working: claims are read by simple rules and clearly marked *Demo mode*, and the other AI steps fall back to their non-AI versions.
 
 Limits of the free tier, which are fine for a demo:
 - The API sleeps after 15 minutes without traffic, so the first request after that takes about a minute.
@@ -38,6 +40,7 @@ Limits of the free tier, which are fine for a demo:
 | `DATABASE_URL` | `sqlite:///./claimassist.db` | SQLite for development, PostgreSQL + pgvector in Docker and production |
 | `JWT_SECRET_KEY` | development value | Signs sign-in tokens. Set a long random value outside local development |
 | `EMBEDDER` | `hashing` | `hashing` (word matching, no downloads) or `fastembed` (semantic model, install `requirements-semantic.txt`) |
+| `DEMO_FALLBACK` | `false` (`true` on Render) | If the AI is unavailable (no key, rate limit), read claims with simple rules instead of failing, and label those claims "Demo mode" |
 | `LLM_FAST_MODEL` | empty | Optional second model for light tasks (injection check, follow-up questions, summaries), so they don't use up `LLM_MODEL`'s daily limit |
 | `VISION_MODEL` | `qwen/qwen3.8-27b` | Groq vision model for the photo check |
 | `CHECK_PHOTOS_WITH_AI`, `CHECK_TEXT_WITH_AI` | `true` | Turn the AI parts of the guards off (the metadata and pattern checks always run) |

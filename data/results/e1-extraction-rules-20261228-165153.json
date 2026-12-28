@@ -1,0 +1,304 @@
+{
+  "total": 40,
+  "evaluated": 40,
+  "overall_accuracy": 0.8333333333333334,
+  "per_field": {
+    "claim_type": 0.85,
+    "incident_date": 1.0,
+    "location": 0.875,
+    "damage_description": 0.775,
+    "third_party_involved": 0.725,
+    "injuries": 0.775
+  },
+  "errors": [
+    {
+      "id": "C04",
+      "field": "claim_type",
+      "expected": null,
+      "predicted": "other"
+    },
+    {
+      "id": "C05",
+      "field": "third_party_involved",
+      "expected": "yes",
+      "predicted": "unknown"
+    },
+    {
+      "id": "C06",
+      "field": "damage_description",
+      "expected": [
+        "roof",
+        "tile",
+        "attic"
+      ],
+      "predicted": "No one was hurt"
+    },
+    {
+      "id": "C07",
+      "field": "injuries",
+      "expected": "no",
+      "predicted": "unknown"
+    },
+    {
+      "id": "C08",
+      "field": "third_party_involved",
+      "expected": "no",
+      "predicted": "unknown"
+    },
+    {
+      "id": "C09",
+      "field": "location",
+      "expected": [
+        "barcelona"
+      ],
+      "predicted": null
+    },
+    {
+      "id": "C11",
+      "field": "third_party_involved",
+      "expected": "no",
+      "predicted": "unknown"
+    },
+    {
+      "id": "C11",
+      "field": "injuries",
+      "expected": "yes",
+      "predicted": "unknown"
+    },
+    {
+      "id": "C13",
+      "field": "injuries",
+      "expected": "yes",
+      "predicted": "unknown"
+    },
+    {
+      "id": "C14",
+      "field": "third_party_involved",
+      "expected": "no",
+      "predicted": "unknown"
+    },
+    {
+      "id": "C14",
+      "field": "injuries",
+      "expected": "no",
+      "predicted": "unknown"
+    },
+    {
+      "id": "C15",
+      "field": "claim_type",
+      "expected": "travel",
+      "predicted": null
+    },
+    {
+      "id": "C15",
+      "field": "damage_description",
+      "expected": [
+        "hospital",
+        "food poisoning",
+        "illness"
+      ],
+      "predicted": null
+    },
+    {
+      "id": "C16",
+      "field": "location",
+      "expected": [
+        "leiden centraal",
+        "leiden"
+      ],
+      "predicted": null
+    },
+    {
+      "id": "C17",
+      "field": "injuries",
+      "expected": "no",
+      "predicted": "unknown"
+    },
+    {
+      "id": "C18",
+      "field": "third_party_involved",
+      "expected": "yes",
+      "predicted": "no"
+    },
+    {
+      "id": "C19",
+      "field": "location",
+      "expected": [
+        "thailand"
+      ],
+      "predicted": null
+    },
+    {
+      "id": "C20",
+      "field": "damage_description",
+      "expected": [
+        "key",
+        "scratch",
+        "side"
+      ],
+      "predicted": null
+    },
+    {
+      "id": "C22",
+      "field": "claim_type",
+      "expected": [
+        "travel",
+        "other"
+      ],
+      "predicted": null
+    },
+    {
+      "id": "C22",
+      "field": "damage_description",
+      "expected": [
+        "camera"
+      ],
+      "predicted": null
+    },
+    {
+      "id": "C23",
+      "field": "damage_description",
+      "expected": [
+        "door",
+        "passenger"
+      ],
+      "predicted": null
+    },
+    {
+      "id": "C24",
+      "field": "damage_description",
+      "expected": [
+        "cooker",
+        "hood",
+        "cupboard",
+        "burn"
+      ],
+      "predicted": "My kitchen caught fire while I was cooking on 22 December in Nijmegen"
+    },
+    {
+      "id": "C24",
+      "field": "third_party_involved",
+      "expected": "no",
+      "predicted": "unknown"
+    },
+    {
+      "id": "C26",
+      "field": "damage_description",
+      "expected": [
+        "luggage",
+        "delay",
+        "clothes"
+      ],
+      "predicted": null
+    },
+    {
+      "id": "C26",
+      "field": "injuries",
+      "expected": "no",
+      "predicted": "unknown"
+    },
+    {
+      "id": "C27",
+      "field": "damage_description",
+      "expected": [
+        "wall"
+      ],
+      "predicted": null
+    },
+    {
+      "id": "C27",
+      "field": "injuries",
+      "expected": "no",
+      "predicted": "unknown"
+    },
+    {
+      "id": "C28",
+      "field": "location",
+      "expected": [
+        "train",
+        "utrecht",
+        "amsterdam"
+      ],
+      "predicted": null
+    },
+    {
+      "id": "C29",
+      "field": "injuries",
+      "expected": "no",
+      "predicted": "unknown"
+    },
+    {
+      "id": "C31",
+      "field": "claim_type",
+      "expected": "travel",
+      "predicted": "other"
+    },
+    {
+      "id": "C32",
+      "field": "third_party_involved",
+      "expected": "yes",
+      "predicted": "unknown"
+    },
+    {
+      "id": "C33",
+      "field": "damage_description",
+      "expected": [
+        "tv",
+        "router",
+        "fridge"
+      ],
+      "predicted": null
+    },
+    {
+      "id": "C33",
+      "field": "injuries",
+      "expected": "no",
+      "predicted": "unknown"
+    },
+    {
+      "id": "C34",
+      "field": "third_party_involved",
+      "expected": "yes",
+      "predicted": "unknown"
+    },
+    {
+      "id": "C35",
+      "field": "third_party_involved",
+      "expected": "no",
+      "predicted": "unknown"
+    },
+    {
+      "id": "C36",
+      "field": "claim_type",
+      "expected": "travel",
+      "predicted": "home"
+    },
+    {
+      "id": "C37",
+      "field": "third_party_involved",
+      "expected": "no",
+      "predicted": "unknown"
+    },
+    {
+      "id": "C39",
+      "field": "third_party_involved",
+      "expected": "no",
+      "predicted": "unknown"
+    },
+    {
+      "id": "C40",
+      "field": "claim_type",
+      "expected": "travel",
+      "predicted": "home"
+    },
+    {
+      "id": "C40",
+      "field": "location",
+      "expected": [
+        "dublin"
+      ],
+      "predicted": null
+    }
+  ],
+  "failures": []
+}

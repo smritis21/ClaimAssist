@@ -77,6 +77,8 @@ Metadata can be stripped (messaging apps remove it) and pixel-based AI detection
 
 ![Handler sees flags for a prompt-injection attempt and a drawn photo](docs/screenshots/14-handler-flags.png)
 
+**Demo mode.** Groq's free tier allows about 100 requests a day per model. With `DEMO_FALLBACK=true`, a busy or missing AI doesn't break the site: claims are read by simple rules (`app/services/rules.py`) and labelled *Demo mode*, and every other AI step falls back to its non-AI version.
+
 **Safeguards.**
 - Roles are checked on every endpoint (JWT, bcrypt password hashes).
 - Policyholders only see their own claims. Someone else's claim returns 404, not 403.
@@ -96,6 +98,8 @@ All test data is synthetic and in [`data/test_claims`](data/test_claims). Raw re
 | **E3** Policy check | Indication accuracy, key clause cited, invented references removed | Script ready: `python -m scripts.evaluate_coverage` |
 | **E4** Prompt-injection detection | Injection attempts caught / normal texts wrongly flagged, on 30 texts | Patterns only: **8/15** caught, **0/15** false alarms. With the AI classifier: `--ai` |
 | **E5** Photo check | Flags on your own real, AI-generated and drawn photos | Script ready: `python -m scripts.evaluate_guards --images DIR` |
+
+As a baseline, the simple rule-based reader used in demo mode scores **83.3%** on the same 40 claims (`python -m scripts.evaluate_extraction --rules`). That figure is optimistic, because the rules and the test set were written by the same person.
 
 The two E1 errors:
 - For "my stuff got damaged", the model left the damage description empty. That's a fair reading of a vague text.
@@ -139,7 +143,7 @@ Deploying to Render, and all settings, are described in [docs/DEPLOYMENT.md](doc
 
 ```bash
 cd backend
-python -m pytest                                   # 105 tests, fake LLMs, no API calls
+python -m pytest                                   # 114 tests, fake LLMs, no API calls
 python -m scripts.evaluate_extraction              # E1, real LLM
 python -m scripts.evaluate_retrieval               # E2, no LLM
 python -m scripts.evaluate_coverage                # E3, real LLM

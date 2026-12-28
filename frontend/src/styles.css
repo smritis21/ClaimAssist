@@ -250,6 +250,10 @@ summary { cursor: pointer; color: var(--muted); }
 .history li { margin-bottom: 0.5rem; }
 .history p { font-family: var(--serif); font-style: italic; margin: 0.1rem 0 0; }
 
+/* Demo mode: the claim was read by rules, not the AI */
+.demo-note { background: #f7e7cf; color: #6f4004; border-radius: var(--radius); padding: 0.7rem 1rem; font-weight: 500; margin: 0 0 1.25rem; }
+.demo-note::before { content: "Demo mode · "; font-weight: 700; }
+
 /* Flags from the automated checks */
 .risk { border: 2px solid var(--reject); background: #fbece8; border-radius: var(--radius); padding: 1rem 1.25rem; margin-bottom: 1.5rem; }
 .risk h2 { color: var(--reject); margin-bottom: 0.5rem; }

@@ -131,6 +131,8 @@ export function HandlerClaimPage() {
         </section>
       )}
 
+      {claim.ai_note && <p className="demo-note" role="status">{claim.ai_note}</p>}
+
       <div className="split">
         <div className="split-main">
           {claim.ai_summary && (

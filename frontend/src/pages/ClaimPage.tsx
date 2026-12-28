@@ -87,6 +87,8 @@ export function ClaimPage() {
         </div>
       )}
 
+      {claim.ai_note && <p className="demo-note" role="status">{claim.ai_note}</p>}
+
       <section className="block">
         <h2>Your description</h2>
         <blockquote className="customer-words">{claim.original_text}</blockquote>

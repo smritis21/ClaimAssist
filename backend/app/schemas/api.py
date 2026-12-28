@@ -97,6 +97,7 @@ class ClaimOut(BaseModel):
     policy_requirements: list[dict]
     follow_up_questions: list[str]
     latest_decision: Optional[DecisionOut]
+    ai_note: Optional[str] = None
     photos: list[PhotoOut]
     timeline: list[TimelineEntry]
     created_at: datetime
@@ -122,6 +123,7 @@ class ClaimOut(BaseModel):
                              size_bytes=p.size_bytes, uploaded_at=p.uploaded_at)
                     for p in sorted(claim.photos, key=lambda p: p.id)],
             timeline=build_timeline(claim),
+            ai_note=claim.ai_note,
             created_at=claim.created_at,
         )
 

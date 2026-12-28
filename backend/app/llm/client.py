@@ -53,7 +53,7 @@ class LLMClient:
     def __init__(self, sleep=time.sleep, model: str | None = None):
         self._client = Groq(
             api_key=settings.groq_api_key, timeout=settings.llm_timeout_seconds, max_retries=0
-        )
+        ) if settings.groq_api_key else None
         self._model = model or settings.llm_model
         self._sleep = sleep  # replaced by a fake in tests
 
@@ -76,6 +76,8 @@ class LLMClient:
         ])
 
     def _complete(self, model: str, messages: list) -> dict:
+        if self._client is None or not model:
+            raise LLMError("No AI model is configured (set GROQ_API_KEY and LLM_MODEL)")
         last_error = None
         attempt = 0
         rate_limit_waits = 0
