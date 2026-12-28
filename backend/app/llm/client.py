@@ -50,11 +50,11 @@ def _human(seconds: float) -> str:
 class LLMClient:
     """One shared wrapper for all LLM calls: prompts, retries and errors."""
 
-    def __init__(self, sleep=time.sleep):
+    def __init__(self, sleep=time.sleep, model: str | None = None):
         self._client = Groq(
             api_key=settings.groq_api_key, timeout=settings.llm_timeout_seconds, max_retries=0
         )
-        self._model = settings.llm_model
+        self._model = model or settings.llm_model
         self._sleep = sleep  # replaced by a fake in tests
 
     def complete_json(self, system_prompt: str, user_prompt: str) -> dict:

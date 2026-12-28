@@ -3,6 +3,7 @@ from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.orm import Session
 
+from app.config import settings
 from app.db import get_db
 from app.llm.client import LLMClient
 from app.models import User, UserRole
@@ -15,7 +16,8 @@ oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/login")
 
 
 def get_extraction_service() -> ExtractionService:
-    return ExtractionService(LLMClient())
+    fast = LLMClient(model=settings.llm_fast_model) if settings.llm_fast_model else None
+    return ExtractionService(LLMClient(), fast)
 
 
 def get_coverage_service() -> CoverageService:

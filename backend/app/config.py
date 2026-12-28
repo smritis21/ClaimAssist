@@ -6,6 +6,9 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 class Settings(BaseSettings):
     groq_api_key: str
     llm_model: str
+    # Optional second model for light tasks (injection check, follow-up questions, summaries).
+    # Each Groq model has its own daily limit, so this spreads the load. Empty = use LLM_MODEL.
+    llm_fast_model: str = ""
     llm_max_retries: int = 2
     llm_timeout_seconds: float = 30.0
     vision_model: str = "qwen/qwen3.8-27b"  # Groq vision model for the photo check (Step 17)

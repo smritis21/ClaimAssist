@@ -33,8 +33,9 @@ class ExtractionError(Exception):
 
 
 class ExtractionService:
-    def __init__(self, llm: LLMClient):
-        self.llm = llm
+    def __init__(self, llm: LLMClient, fast_llm: LLMClient | None = None):
+        self.llm = llm                    # reading the claim: needs the strongest model
+        self.fast_llm = fast_llm or llm   # follow-up questions, summaries, injection check
 
     def extract_claim(self, text: str, today: date | None = None) -> ExtractedClaim:
         """Turn the customer's text into a validated ExtractedClaim."""
@@ -75,7 +76,7 @@ class ExtractionService:
         if meanings:
             prompt += "\nMeaning of the policy details:\n" + "\n".join(meanings)
         try:
-            data = self.llm.complete_json(FOLLOW_UP_SYSTEM_PROMPT, prompt)
+            data = self.fast_llm.complete_json(FOLLOW_UP_SYSTEM_PROMPT, prompt)
             questions = data.get("questions", [])
             if len(questions) == len(missing) and all(isinstance(q, str) and q.strip() for q in questions):
                 return questions
@@ -90,13 +91,13 @@ class ExtractionService:
 
     def check_injection(self, text: str, source: str) -> dict:
         """Prompt-injection check on customer text (pattern check, then the AI classifier)."""
-        return check_text(text, self.llm if settings.check_text_with_ai else None, source)
+        return check_text(text, self.fast_llm if settings.check_text_with_ai else None, source)
 
     def summarize(self, claim: ExtractedClaim) -> str:
         """A short summary for the claims handler (US-06). Falls back to a plain template."""
         facts = claim.model_dump(mode="json")
         try:
-            data = self.llm.complete_json(SUMMARY_SYSTEM_PROMPT, "Claim facts:\n" + wrap_untrusted(str(facts), "claim_facts"))
+            data = self.fast_llm.complete_json(SUMMARY_SYSTEM_PROMPT, "Claim facts:\n" + wrap_untrusted(str(facts), "claim_facts"))
             summary = str(data.get("summary", "")).strip()
             if summary:
                 return summary[:500]
