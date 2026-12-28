@@ -60,5 +60,5 @@ def test_demo_mode_reads_with_rules_and_labels_the_claim(client, monkeypatch):
     r = client.post("/claims", json={"text": "Someone hit my parked car in Leiden yesterday. Nobody was hurt."})
     assert r.status_code == 201
     assert r.json()["extracted"]["claim_type"] == "motor"
-    assert "demo mode" in r.json()["ai_note"]
+    assert "simple rules" in r.json()["ai_note"]
     assert r.json()["follow_up_questions"]  # fallback questions still work
