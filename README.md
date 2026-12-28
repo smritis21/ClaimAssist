@@ -1,2 +1,158 @@
 # ClaimAssist
-AI-assisted insurance claims intake. AI structures claims and checks the policy, humans decide.
+
+[![CI](https://github.com/smritis21/ClaimAssist/actions/workflows/ci.yml/badge.svg)](https://github.com/smritis21/ClaimAssist/actions/workflows/ci.yml)
+
+AI-assisted insurance claims intake. A policyholder describes the damage in their own words. The AI turns that into a structured claim, asks for anything missing, and checks the claim against the policy. A claims handler makes every decision.
+
+**AI assists, humans decide.** The AI never approves or rejects a claim, every AI step is logged, and every policy reference the AI gives is checked against the real policy text before a handler sees it.
+
+![Claims handler view: AI summary, policy check with quoted clauses, and the handler's decision panel](docs/screenshots/08-handler-claim.png)
+
+## What it does
+
+| Who | What they can do | User stories |
+|---|---|---|
+| Policyholder | Describe what happened in free text. The AI extracts the claim type, date, location, damage, third party and injuries. | US-01 |
+| | Answer short follow-up questions about anything missing. Incomplete claims can't be submitted. | US-02 |
+| | Add photos of the damage (JPEG, PNG or WebP, checked by content, not by file name). | US-03 |
+| | Check and correct what the AI understood, then submit. | US-04 |
+| | Follow the claim's progress and read the handler's reason for a decision. | US-05 |
+| Claims handler | Work through a queue of submitted claims, each with a two-sentence AI summary. | US-06 |
+| | See a policy check: the clauses that cover, exclude or set conditions for the claim, quoted word for word. | US-07, US-09 |
+| | Approve, reject (with a required reason), ask for more information, or correct details. | US-08 |
+| Admin | Add or replace policy documents. They are split into clauses and indexed for search. | US-10 |
+| | Read the append-only audit log of every AI step and human decision. | US-11 |
+
+<table>
+<tr>
+<td><img src="docs/screenshots/05-claim-complete.png" alt="Policyholder checks what the AI understood before submitting"></td>
+<td><img src="docs/screenshots/07-handler-queue.png" alt="Claims queue with AI summaries and policy check results"></td>
+</tr>
+<tr>
+<td><img src="docs/screenshots/10-policyholder-info-needed.png" alt="Policyholder sees the handler's request and the claim's progress"></td>
+<td><img src="docs/screenshots/11-admin-audit.png" alt="Admin audit log, AI steps marked"></td>
+</tr>
+</table>
+
+In the interface, everything the AI wrote sits in a dashed violet frame marked **AI**. The customer's own words and the policy's words are set in a serif typeface. Users can always tell who said what.
+
+## How it works
+
+```mermaid
+flowchart LR
+    PH([Policyholder]) -->|describes damage| FE[React frontend]
+    H([Claims handler]) -->|reviews, decides| FE
+    A([Admin]) -->|policies, audit log| FE
+    FE -->|REST + JWT| API[FastAPI backend]
+    API -->|extract, ask, summarise, check| LLM[(Groq LLM)]
+    API --> DB[(PostgreSQL + pgvector)]
+    API --> FS[(Photo storage)]
+```
+
+**Claim intake.** The LLM returns JSON at temperature 0. Pydantic validates it, for example rejecting dates in the future. If validation fails, the model gets one retry with the error message. Code, not the model, decides which fields are missing. The model only phrases the follow-up questions, and fixed fallback questions are used if it fails.
+
+**Policy check (retrieval-augmented generation):**
+1. **Retrieve.** Policies are split into one chunk per clause (`## M-2.1 Collision damage`). The claim is matched against the clauses of the policy for its type only. On PostgreSQL the ranking runs in the database with pgvector's cosine distance. On SQLite it runs in Python.
+2. **Generate.** The LLM gets the claim and the top 4 clauses. It returns an indication (*likely covered*, *possible exclusion* or *unclear*) and, for each relevant clause, whether it covers, excludes or sets a condition, with a short quote.
+3. **Verify.** Code removes clause ids that weren't retrieved and quotes that don't appear in the clause text. It also downgrades "possible exclusion" to "unclear" if no exclusion clause is cited. The handler only sees grounded references.
+
+**Safeguards.**
+- Roles are checked on every endpoint (JWT, bcrypt password hashes).
+- Policyholders only see their own claims. Someone else's claim returns 404, not 403.
+- A rejection or information request must include a reason.
+- Final decisions are locked.
+- Audit log entries can't be updated or deleted; the data layer refuses it.
+- All data in this repository is synthetic.
+
+## Results
+
+All test data is synthetic and in [`data/test_claims`](data/test_claims). Raw results are in [`data/results`](data/results).
+
+| Experiment | What it measures | Result |
+|---|---|---|
+| **E1** Claim extraction | Field accuracy on 12 claims (`openai/gpt-oss-120b` via Groq) | **97.2%** (70 of 72 fields) |
+| **E2** Clause retrieval | Right clause ranked first / in the top 3, on 20 customer texts | **80%** / **85%**, MRR 0.85 (word-matching embedder) |
+| **E3** Policy check | Indication accuracy, key clause cited, invented references removed | Script ready: `python -m scripts.evaluate_coverage` |
+
+The two E1 errors:
+- For "my stuff got damaged", the model left the damage description empty. That's a fair reading of a vague text.
+- The model answered "no injuries" when injuries weren't mentioned. That's an unsupported inference, and the next prompt change targets it.
+
+The three E2 misses are all differences in wording that word matching can't bridge ("a few beers" against "alcohol", "burglars broke the door" against "burglary with forced entry"). A semantic embedder is the next comparison: `python -m scripts.evaluate_retrieval --embedder fastembed`.
+
+## Run it
+
+**Docker** (PostgreSQL + pgvector, API and frontend):
+
+```bash
+cp backend/.env.example backend/.env    # add GROQ_API_KEY and LLM_MODEL
+docker compose up --build
+```
+
+The app runs at http://localhost:8080 and the API docs at http://localhost:8000/docs.
+
+**Local development** (SQLite):
+
+```bash
+cd backend
+python -m venv .venv && .venv\Scripts\activate      # macOS/Linux: source .venv/bin/activate
+pip install -r requirements.txt
+uvicorn app.main:app --reload
+```
+
+```bash
+cd frontend
+npm install
+npm run dev                                         # http://localhost:5173, /api goes to the backend
+```
+
+Demo accounts (password `claimassist-demo`): `policyholder@claimassist.test`, `handler@claimassist.test`, `admin@claimassist.test`.
+
+Deploying to Render, and all settings, are described in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+
+## Tests
+
+```bash
+cd backend
+python -m pytest                                   # 62 tests, fake LLMs, no API calls
+python -m scripts.evaluate_extraction              # E1, real LLM
+python -m scripts.evaluate_retrieval               # E2, no LLM
+python -m scripts.evaluate_coverage                # E3, real LLM
+python -m scripts.e2e_swagger                      # Selenium walk-through of the whole flow in Swagger UI
+```
+
+CI runs on every push:
+- the backend tests on SQLite and on PostgreSQL + pgvector
+- the retrieval evaluation
+- the frontend build
+- a full `docker compose` start, signing in through the frontend's nginx proxy
+
+## Project structure
+
+```
+backend/
+  app/
+    api/         routes: auth, claims (policyholder), handler, admin
+    llm/         Groq client: JSON mode, timeouts, rate-limit handling
+    models/      SQLAlchemy models; audit log is append-only; pgvector/JSON embedding type
+    rag/         embeddings, clause splitting, indexing and search
+    schemas/     Pydantic models for claims and API responses
+    services/    extraction, follow-up questions, policy check, photos, audit
+  scripts/       evaluations (E1-E3), policy indexing, Selenium end-to-end check
+  tests/
+frontend/        React + TypeScript (Vite)
+data/
+  policies/      three synthetic policies: motor, home, travel
+  test_claims/   evaluation sets
+  results/       evaluation output
+docs/            project documentation, deployment guide, screenshots
+```
+
+## Limits and next steps
+
+- **Evaluation size.** E1 uses 12 claims; the target is 40. All sets are synthetic and written by one person.
+- **Embeddings.** The default embedder matches words, which keeps the project free of model downloads. The semantic option (`EMBEDDER=fastembed`) is built in but not yet evaluated.
+- **Photos.** Photos are stored but not analysed by AI. Damage assessment from images would need its own evaluation before it could be trusted.
+- **Production.** A production version would add database migrations with Alembic, object storage for photos, rate limiting, and single sign-on instead of demo accounts.
+
+Built by Smriti Sridhar (MSc Computer Science: Artificial Intelligence, Leiden University) as a solo portfolio project.
