@@ -228,3 +228,7 @@ data/results/e2e/
 
 # Uploaded claim photos
 backend/uploads/
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
