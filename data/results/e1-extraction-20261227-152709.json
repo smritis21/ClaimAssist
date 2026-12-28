@@ -1,0 +1,30 @@
+{
+  "total": 12,
+  "evaluated": 12,
+  "overall_accuracy": 0.9722222222222222,
+  "per_field": {
+    "claim_type": 1.0,
+    "incident_date": 1.0,
+    "location": 1.0,
+    "damage_description": 0.9166666666666666,
+    "third_party_involved": 1.0,
+    "injuries": 0.9166666666666666
+  },
+  "errors": [
+    {
+      "id": "C04",
+      "field": "damage_description",
+      "expected": [
+        "damaged"
+      ],
+      "predicted": null
+    },
+    {
+      "id": "C08",
+      "field": "injuries",
+      "expected": "unknown",
+      "predicted": "no"
+    }
+  ],
+  "failures": []
+}
