@@ -44,6 +44,10 @@ class PhotoOut(BaseModel):
     uploaded_at: datetime
 
 
+class HandlerPhotoOut(PhotoOut):
+    authenticity: Optional[dict]
+
+
 class TimelineEntry(BaseModel):
     """US-05: one step in the claim's history, in words the policyholder understands."""
 
@@ -126,13 +130,19 @@ class HandlerClaimOut(ClaimOut):
     policyholder_name: str
     ai_summary: Optional[str]
     coverage_assessment: Optional[dict]
+    risk_flags: list[dict]
+    photos: list[HandlerPhotoOut]
     decisions: list[DecisionOut]
 
     @classmethod
     def from_claim(cls, claim: Claim) -> "HandlerClaimOut":
-        base = ClaimOut.from_claim(claim).model_dump()
+        base = ClaimOut.from_claim(claim).model_dump(exclude={"photos"})
         return cls(
             **base,
+            risk_flags=claim.risk_flags or [],
+            photos=[HandlerPhotoOut(id=p.id, original_name=p.original_name, content_type=p.content_type,
+                                    size_bytes=p.size_bytes, uploaded_at=p.uploaded_at, authenticity=p.authenticity)
+                    for p in sorted(claim.photos, key=lambda p: p.id)],
             policyholder_name=claim.user.name,
             ai_summary=claim.ai_summary,
             coverage_assessment=claim.coverage_assessment,

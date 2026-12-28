@@ -50,6 +50,9 @@ export function HandlerQueue() {
               <tr key={c.id}>
                 <td>
                   <Link to={`/handler/${c.id}`}>Claim {c.id}</Link>
+                  {c.risk_flags.length > 0 && (
+                    <div className="flag-count">{c.risk_flags.length} flag{c.risk_flags.length > 1 ? "s" : ""} to check</div>
+                  )}
                   <div className="muted small">{formatDate(c.created_at)}</div>
                 </td>
                 <td>{c.policyholder_name}</td>

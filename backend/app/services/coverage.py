@@ -14,6 +14,7 @@ from app.llm.client import LLMClient, LLMError
 from app.rag.embeddings import Embedder
 from app.rag.policies import SearchHit, search
 from app.schemas.claim import ExtractedClaim
+from app.guards.injection import wrap_untrusted
 from app.services.prompts import COVERAGE_SYSTEM_PROMPT
 
 INDICATIONS = {"likely_covered", "possible_exclusion", "unclear"}
@@ -56,7 +57,8 @@ class CoverageService:
 
         clause_list = "\n\n".join(f"[{h.clause_id}] {h.title}\n{h.text}" for h in hits)
         facts = claim.model_dump(mode="json")
-        user_prompt = f"Claim facts: {facts}\nCustomer's words: {original_text} {answers_text or ''}\n\nPolicy clauses:\n{clause_list}"
+        customer_words = wrap_untrusted(f"{original_text} {answers_text or ''}".strip(), "customer_text")
+        user_prompt = f"Claim facts: {facts}\nCustomer's words:\n{customer_words}\n\nPolicy clauses:\n{clause_list}"
         try:
             data = self.llm.complete_json(COVERAGE_SYSTEM_PROMPT, user_prompt)
         except LLMError:

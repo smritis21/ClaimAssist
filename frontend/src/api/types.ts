@@ -74,7 +74,23 @@ export interface Coverage {
   dropped?: number;
 }
 
-export interface HandlerClaim extends Claim {
+export interface PhotoCheck {
+  verdict: "ai_marked" | "illustration" | "suspected_ai" | "screenshot" | "no_concerns" | "unchecked";
+  summary: string;
+  flagged: boolean;
+  mismatch: boolean;
+  reasons: string[];
+}
+
+export interface RiskFlag {
+  kind: "prompt_injection" | "photo";
+  summary: string;
+  at: string;
+}
+
+export interface HandlerClaim extends Omit<Claim, "photos"> {
+  photos: (Photo & { authenticity: PhotoCheck | null })[];
+  risk_flags: RiskFlag[];
   policyholder_name: string;
   ai_summary: string | null;
   coverage_assessment: Coverage | null;

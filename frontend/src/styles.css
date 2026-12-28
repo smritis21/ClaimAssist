@@ -225,6 +225,21 @@ summary { cursor: pointer; color: var(--muted); }
 .history li { margin-bottom: 0.5rem; }
 .history p { font-family: var(--serif); font-style: italic; margin: 0.1rem 0 0; }
 
+/* Flags from the automated checks */
+.risk { border: 2px solid var(--reject); background: #fdf3f2; border-radius: var(--radius); padding: 1rem 1.25rem; margin-bottom: 1.5rem; }
+.risk h2 { color: var(--reject); margin-bottom: 0.5rem; }
+.risk ul { margin: 0 0 0.5rem; padding-left: 1.25rem; }
+.risk li { margin-bottom: 0.25rem; }
+.risk p { margin: 0; }
+.flag-count { color: var(--reject); font-size: 0.8125rem; font-weight: 600; margin-top: 0.15rem; }
+.photo-check { font-size: 0.8125rem; margin: 0; }
+.photo-check summary { display: flex; align-items: center; gap: 0.35rem; color: var(--ai); list-style: none; }
+.photo-check summary::-webkit-details-marker { display: none; }
+.photo-check .ai-mark { min-width: 1.25rem; height: 1.25rem; font-size: 0.5625rem; }
+.photo-check-flagged summary { color: var(--reject); font-weight: 600; }
+.photo-check-flagged .ai-mark { border-color: var(--reject); color: var(--reject); }
+.photo-check ul { margin: 0.35rem 0 0; padding-left: 1rem; color: var(--muted); }
+
 /* Admin */
 .inline-form { display: flex; gap: 0.5rem; align-items: center; margin-bottom: 1rem; }
 .inline-form input { width: 9rem; }

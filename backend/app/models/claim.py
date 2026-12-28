@@ -28,6 +28,7 @@ class Claim(Base):
     follow_up_questions: Mapped[list] = mapped_column(JSON, default=list)
     ai_summary: Mapped[str | None] = mapped_column(Text, nullable=True)
     coverage_assessment: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    risk_flags: Mapped[list | None] = mapped_column(JSON, nullable=True)  # prompt injection, photo checks
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=utcnow, onupdate=utcnow
@@ -48,6 +49,7 @@ class ClaimPhoto(Base):
     original_name: Mapped[str | None] = mapped_column(String(200), nullable=True)
     content_type: Mapped[str | None] = mapped_column(String(50), nullable=True)
     size_bytes: Mapped[int | None] = mapped_column(nullable=True)
+    authenticity: Mapped[dict | None] = mapped_column(JSON, nullable=True)
     uploaded_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
     claim: Mapped["Claim"] = relationship(back_populates="photos")

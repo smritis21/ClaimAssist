@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { api } from "../api/client";
 import { EFFECT_LABEL, INDICATION_LABEL, formatDate } from "../api/labels";
-import type { Coverage, Extracted, HandlerClaim } from "../api/types";
+import type { Coverage, Extracted, HandlerClaim, PhotoCheck } from "../api/types";
 import { ClaimFieldEditor, ClaimFieldList } from "../components/ClaimFields";
 import { AiNote, ErrorText, Loading, PhotoGallery, StatusBadge } from "../components/ui";
 
@@ -56,6 +56,18 @@ function CoveragePanel({ coverage, onRerun, busy }: { coverage: Coverage | null;
   );
 }
 
+function PhotoCheckNote({ check }: { check: PhotoCheck | null }) {
+  if (!check) return null;
+  return (
+    <details className={check.flagged ? "photo-check photo-check-flagged" : "photo-check"}>
+      <summary>
+        <span className="ai-mark" aria-hidden="true">AI</span> {check.summary}
+      </summary>
+      <ul>{check.reasons.map((r) => <li key={r}>{r}</li>)}</ul>
+    </details>
+  );
+}
+
 export function HandlerClaimPage() {
   const { id } = useParams();
   const base = `/handler/claims/${id}`;
@@ -104,6 +116,18 @@ export function HandlerClaimPage() {
         <StatusBadge status={claim.status} />
       </div>
 
+      {claim.risk_flags.length > 0 && (
+        <section className="risk" aria-label="Flags to check">
+          <h2>Check before deciding</h2>
+          <ul>
+            {claim.risk_flags.map((flag, i) => (
+              <li key={i}>{flag.summary}</li>
+            ))}
+          </ul>
+          <p className="muted small">Raised by automated checks. They can be wrong, so look at the claim yourself; the flag alone is not a reason to reject.</p>
+        </section>
+      )}
+
       <div className="split">
         <div className="split-main">
           {claim.ai_summary && (
@@ -131,7 +155,8 @@ export function HandlerClaimPage() {
 
           <section className="block">
             <h2>Photos</h2>
-            <PhotoGallery photos={claim.photos} basePath={base} />
+            <PhotoGallery photos={claim.photos} basePath={base}
+                          extra={(photo) => <PhotoCheckNote check={photo.authenticity} />} />
           </section>
         </div>
 

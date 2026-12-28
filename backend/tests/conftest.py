@@ -36,3 +36,25 @@ def auth_headers(client, email: str) -> dict:
     response = client.post("/auth/login", data={"username": email, "password": settings.demo_password})
     assert response.status_code == 200, response.text
     return {"Authorization": f"Bearer {response.json()['access_token']}"}
+
+
+class FakeImageChecker:
+    """No AI in tests: metadata checks only, plus an optional canned vision answer."""
+
+    vision_answer: dict | None = None
+
+    def check(self, data, damage_description):
+        from app.guards.image_check import combine, metadata_signals
+
+        return combine(metadata_signals(data), self.vision_answer)
+
+
+@pytest.fixture(autouse=True)
+def fake_image_checker():
+    from app.guards.photos import get_image_checker
+    from app.main import app
+
+    checker = FakeImageChecker()
+    app.dependency_overrides[get_image_checker] = lambda: checker
+    yield checker
+    app.dependency_overrides.pop(get_image_checker, None)

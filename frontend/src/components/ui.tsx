@@ -62,10 +62,11 @@ function AuthImage({ path, alt }: { path: string; alt: string }) {
   );
 }
 
-export function PhotoGallery({ photos, basePath, onRemove }: {
-  photos: Photo[];
+export function PhotoGallery<P extends Photo>({ photos, basePath, onRemove, extra }: {
+  photos: P[];
   basePath: string;
-  onRemove?: (photo: Photo) => void;
+  onRemove?: (photo: P) => void;
+  extra?: (photo: P) => ReactNode;
 }) {
   if (!photos.length) return <p className="muted">No photos added.</p>;
   return (
@@ -74,6 +75,7 @@ export function PhotoGallery({ photos, basePath, onRemove }: {
         <li key={photo.id}>
           <AuthImage path={`${basePath}/photos/${photo.id}`} alt={photo.original_name ?? "Claim photo"} />
           <span className="photo-name">{photo.original_name}</span>
+          {extra?.(photo)}
           {onRemove && (
             <button type="button" className="link-button" onClick={() => onRemove(photo)}>
               Remove

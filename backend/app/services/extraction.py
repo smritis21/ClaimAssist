@@ -4,6 +4,8 @@ from pydantic import ValidationError
 
 from app.llm.client import LLMClient, LLMError
 from app.schemas.claim import ExtractedClaim
+from app.config import settings
+from app.guards.injection import check_text, wrap_untrusted
 from app.schemas.requirements import find_requirement
 from app.services.prompts import (
     EXTRACTION_SYSTEM_PROMPT,
@@ -34,7 +36,7 @@ class ExtractionService:
         """Turn the customer's text into a validated ExtractedClaim."""
         today = today or date.today()
         system_prompt = EXTRACTION_SYSTEM_PROMPT.format(today=today.isoformat())
-        user_prompt = text
+        user_prompt = wrap_untrusted(text, "customer_text")
         for attempt in range(2):
             try:
                 data = self.llm.complete_json(system_prompt, user_prompt)
@@ -43,7 +45,7 @@ class ExtractionService:
                 if attempt == 1:
                     raise ExtractionError(f"Invalid claim data after retry: {error}")
                 user_prompt = (
-                    f"{text}\n\nYour previous answer was invalid: {error}. "
+                    f"{wrap_untrusted(text, 'customer_text')}\n\nYour previous answer was invalid: {error}. "
                     "Return corrected JSON."
                 )
             except LLMError as error:
@@ -82,11 +84,15 @@ class ExtractionService:
         requirement = find_requirement(claim, field)
         return requirement.question if requirement else FALLBACK_QUESTIONS[field]
 
+    def check_injection(self, text: str, source: str) -> dict:
+        """Prompt-injection check on customer text (pattern check, then the AI classifier)."""
+        return check_text(text, self.llm if settings.check_text_with_ai else None, source)
+
     def summarize(self, claim: ExtractedClaim) -> str:
         """A short summary for the claims handler (US-06). Falls back to a plain template."""
         facts = claim.model_dump(mode="json")
         try:
-            data = self.llm.complete_json(SUMMARY_SYSTEM_PROMPT, f"Claim facts: {facts}")
+            data = self.llm.complete_json(SUMMARY_SYSTEM_PROMPT, "Claim facts:\n" + wrap_untrusted(str(facts), "claim_facts"))
             summary = str(data.get("summary", "")).strip()
             if summary:
                 return summary[:500]

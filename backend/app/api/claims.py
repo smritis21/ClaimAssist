@@ -12,7 +12,9 @@ from app.schemas.api import AnswersIn, ClaimOut, ClaimUpdate
 from app.schemas.claim import ClaimDescription, ExtractedClaim
 from app.services.audit import log_event
 from app.services.coverage import CoverageService
+from app.guards.photos import ImageChecker, get_image_checker
 from app.services.photos import PhotoError, photo_file, save_photo
+from app.services.risk import add_flag, injection_summary
 from app.services.extraction import ExtractionError, ExtractionService
 
 router = APIRouter(prefix="/claims", tags=["claims"])
@@ -46,6 +48,14 @@ def _require_editable(claim: Claim) -> None:
                             f"Claim can no longer be changed (status: {claim.status.value})")
 
 
+def _security_check(db: Session, claim: Claim, service: ExtractionService, text: str, source: str) -> None:
+    """Prompt-injection check. A hit flags the claim for the handler; the customer is not blocked."""
+    result = service.check_injection(text, source)
+    log_event(db, claim.id, "ai", "security_check", result)
+    if result["flagged"]:
+        add_flag(claim, "prompt_injection", injection_summary(result), result)
+
+
 def _apply_extraction(db: Session, claim: Claim, extracted: ExtractedClaim,
                       service: ExtractionService) -> None:
     claim.extracted = extracted.model_dump(mode="json")
@@ -70,6 +80,7 @@ def create_claim(body: ClaimDescription, db: Session = Depends(get_db),
     db.add(claim)
     db.flush()  # gives the claim its id
     log_event(db, claim.id, f"user:{user.id}", "claim_created")
+    _security_check(db, claim, service, body.text, "description")
     _apply_extraction(db, claim, extracted, service)
     db.commit()
     return ClaimOut.from_claim(claim)
@@ -90,6 +101,7 @@ def answer_questions(claim_id: int, body: AnswersIn, db: Session = Depends(get_d
                             "The AI could not process your answers. Please try again.")
     claim.answers_text = answers
     log_event(db, claim.id, f"user:{user.id}", "answers_given", {"answers": body.answers})
+    _security_check(db, claim, service, body.answers, "answers")
     _apply_extraction(db, claim, extracted, service)
     db.commit()
     return ClaimOut.from_claim(claim)
@@ -155,7 +167,8 @@ def get_claim(claim_id: int, db: Session = Depends(get_db),
 
 @router.post("/{claim_id}/photos", response_model=ClaimOut, status_code=status.HTTP_201_CREATED)
 async def upload_photos(claim_id: int, files: list[UploadFile] = File(...),
-                        db: Session = Depends(get_db), user: User = Depends(require_policyholder)):
+                        db: Session = Depends(get_db), user: User = Depends(require_policyholder),
+                        checker: ImageChecker = Depends(get_image_checker)):
     """US-03: add photos of the damage (JPEG, PNG or WebP, at most 5 MB each, 5 per claim)."""
     claim = _get_own_claim(db, claim_id, user)
     _require_editable(claim)
@@ -170,9 +183,16 @@ async def upload_photos(claim_id: int, files: list[UploadFile] = File(...),
             db.rollback()
             raise HTTPException(status.HTTP_400_BAD_REQUEST, f"{upload.filename}: {error}")
         name = (upload.filename or "photo")[:200]
+        # Is it a real photo? Metadata + vision model. Flags for the handler, never a rejection.
+        check = checker.check(data, claim.extracted.get("damage_description"))
         db.add(ClaimPhoto(claim_id=claim.id, file_path=path, original_name=name,
-                          content_type=content_type, size_bytes=size))
+                          content_type=content_type, size_bytes=size, authenticity=check))
         log_event(db, claim.id, f"user:{user.id}", "photo_uploaded", {"name": name, "bytes": size})
+        log_event(db, claim.id, "ai", "ai_image_check",
+                  {"name": name, "verdict": check["verdict"], "flagged": check["flagged"], "reasons": check["reasons"]})
+        if check["flagged"]:
+            add_flag(claim, "photo", f"Photo {name}: {check['summary']}", {"name": name, "verdict": check["verdict"],
+                                                                         "reasons": check["reasons"]})
     db.commit()
     db.refresh(claim)
     return ClaimOut.from_claim(claim)

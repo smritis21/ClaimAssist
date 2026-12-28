@@ -8,6 +8,9 @@ class Settings(BaseSettings):
     llm_model: str
     llm_max_retries: int = 2
     llm_timeout_seconds: float = 30.0
+    vision_model: str = "qwen/qwen3.8-27b"  # Groq vision model for the photo check (Step 17)
+    check_photos_with_ai: bool = True
+    check_text_with_ai: bool = True
     database_url: str = "sqlite:///./claimassist.db"
 
     # Sign-in (Step 9). Set a long random JWT_SECRET_KEY in .env for anything beyond local use.

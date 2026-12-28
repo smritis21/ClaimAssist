@@ -38,6 +38,8 @@ Limits of the free tier, which are fine for a demo:
 | `DATABASE_URL` | `sqlite:///./claimassist.db` | SQLite for development, PostgreSQL + pgvector in Docker and production |
 | `JWT_SECRET_KEY` | development value | Signs sign-in tokens. Set a long random value outside local development |
 | `EMBEDDER` | `hashing` | `hashing` (word matching, no downloads) or `fastembed` (semantic model, install `requirements-semantic.txt`) |
+| `VISION_MODEL` | `qwen/qwen3.8-27b` | Groq vision model for the photo check |
+| `CHECK_PHOTOS_WITH_AI`, `CHECK_TEXT_WITH_AI` | `true` | Turn the AI parts of the guards off (the metadata and pattern checks always run) |
 | `CORS_ORIGINS` | empty | Frontend origins allowed to call the API from another domain |
 | `AUTO_INDEX_POLICIES` | `true` | Index `data/policies` on first start |
 | `UPLOAD_DIR`, `MAX_PHOTO_BYTES` | `backend/uploads`, 5 MB | Where photos are stored and how large they can be |

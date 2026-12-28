@@ -6,6 +6,7 @@ from app.api.deps import require_admin
 from app.db import get_db
 from app.models import AuditLog, PolicyDocument, User
 from app.rag.embeddings import get_embedder
+from app.guards.injection import pattern_check
 from app.rag.policies import index_document
 from app.schemas.api import AuditEntryOut, PolicyIn, PolicyOut
 from app.services.audit import log_event
@@ -39,6 +40,12 @@ def list_policies(db: Session = Depends(get_db), admin: User = Depends(require_a
 @router.post("/policies", response_model=PolicyOut, status_code=status.HTTP_201_CREATED)
 def add_policy(body: PolicyIn, db: Session = Depends(get_db), admin: User = Depends(require_admin)):
     """US-10: add or replace a policy document. It is split into clauses and indexed for search."""
+    # Policy text goes into the policy check's prompt, so it must not carry instructions to the AI.
+    found = pattern_check(body.content)
+    if found:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY,
+                            "The policy text looks like it contains instructions for an AI: "
+                            + "; ".join(found) + ". Remove them before indexing.")
     try:
         doc = index_document(db, get_embedder(), body.name, body.claim_type, body.content)
     except ValueError as error:

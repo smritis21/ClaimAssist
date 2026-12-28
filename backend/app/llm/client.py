@@ -34,17 +34,31 @@ class LLMClient:
 
     def complete_json(self, system_prompt: str, user_prompt: str) -> dict:
         """Ask the model for a JSON answer and return it as a Python dict."""
+        return self._complete(self._model, [
+            {"role": "system", "content": system_prompt},
+            {"role": "user", "content": user_prompt},
+        ])
+
+    def complete_json_with_image(self, system_prompt: str, user_prompt: str,
+                                 image_base64: str, mime_type: str = "image/jpeg") -> dict:
+        """Same, with one image, sent to the vision model (VISION_MODEL)."""
+        return self._complete(settings.vision_model, [
+            {"role": "system", "content": system_prompt},
+            {"role": "user", "content": [
+                {"type": "text", "text": user_prompt},
+                {"type": "image_url", "image_url": {"url": f"data:{mime_type};base64,{image_base64}"}},
+            ]},
+        ])
+
+    def _complete(self, model: str, messages: list) -> dict:
         last_error = None
         attempt = 0
         rate_limit_waits = 0
         while attempt <= settings.llm_max_retries:
             try:
                 response = self._client.chat.completions.create(
-                    model=self._model,
-                    messages=[
-                        {"role": "system", "content": system_prompt},
-                        {"role": "user", "content": user_prompt},
-                    ],
+                    model=model,
+                    messages=messages,
                     response_format={"type": "json_object"},
                     temperature=0,
                 )
