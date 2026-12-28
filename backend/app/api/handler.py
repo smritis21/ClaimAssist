@@ -3,7 +3,7 @@ from pydantic import ValidationError
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.api.claims import run_coverage_check
+from app.api.claims import photo_response, run_coverage_check
 from app.api.deps import get_coverage_service, require_handler
 from app.db import get_db
 from app.models import Claim, ClaimStatus, Decision, User
@@ -101,3 +101,10 @@ def rerun_coverage_check(claim_id: int, db: Session = Depends(get_db),
     run_coverage_check(db, claim, coverage)
     db.commit()
     return HandlerClaimOut.from_claim(claim)
+
+
+@router.get("/{claim_id}/photos/{photo_id}")
+def get_photo(claim_id: int, photo_id: int, db: Session = Depends(get_db),
+              handler: User = Depends(require_handler)):
+    """US-06: the handler sees the photos the policyholder added."""
+    return photo_response(_get_claim(db, claim_id), photo_id)

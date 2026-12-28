@@ -1,15 +1,18 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, status
+from fastapi.responses import FileResponse
 from pydantic import ValidationError
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_coverage_service, get_extraction_service, require_policyholder
 from app.db import get_db
-from app.models import Claim, ClaimStatus, User
+from app.config import settings
+from app.models import Claim, ClaimPhoto, ClaimStatus, User
 from app.schemas.api import AnswersIn, ClaimOut, ClaimUpdate
 from app.schemas.claim import ClaimDescription, ExtractedClaim
 from app.services.audit import log_event
 from app.services.coverage import CoverageService
+from app.services.photos import PhotoError, photo_file, save_photo
 from app.services.extraction import ExtractionError, ExtractionService
 
 router = APIRouter(prefix="/claims", tags=["claims"])
@@ -148,3 +151,65 @@ def get_claim(claim_id: int, db: Session = Depends(get_db),
               user: User = Depends(require_policyholder)):
     """US-05: details and status of one of the policyholder's claims."""
     return ClaimOut.from_claim(_get_own_claim(db, claim_id, user))
+
+
+@router.post("/{claim_id}/photos", response_model=ClaimOut, status_code=status.HTTP_201_CREATED)
+async def upload_photos(claim_id: int, files: list[UploadFile] = File(...),
+                        db: Session = Depends(get_db), user: User = Depends(require_policyholder)):
+    """US-03: add photos of the damage (JPEG, PNG or WebP, at most 5 MB each, 5 per claim)."""
+    claim = _get_own_claim(db, claim_id, user)
+    _require_editable(claim)
+    if len(claim.photos) + len(files) > settings.max_photos_per_claim:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST,
+                            f"A claim can have at most {settings.max_photos_per_claim} photos")
+    for upload in files:
+        data = await upload.read(settings.max_photo_bytes + 1)
+        try:
+            path, content_type, size = save_photo(claim.id, data)
+        except PhotoError as error:
+            db.rollback()
+            raise HTTPException(status.HTTP_400_BAD_REQUEST, f"{upload.filename}: {error}")
+        name = (upload.filename or "photo")[:200]
+        db.add(ClaimPhoto(claim_id=claim.id, file_path=path, original_name=name,
+                          content_type=content_type, size_bytes=size))
+        log_event(db, claim.id, f"user:{user.id}", "photo_uploaded", {"name": name, "bytes": size})
+    db.commit()
+    db.refresh(claim)
+    return ClaimOut.from_claim(claim)
+
+
+def photo_response(claim: Claim, photo_id: int) -> FileResponse:
+    photo = next((p for p in claim.photos if p.id == photo_id), None)
+    if photo is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Photo not found")
+    try:
+        path = photo_file(photo.file_path)
+    except FileNotFoundError:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Photo file is missing")
+    return FileResponse(path, media_type=photo.content_type or "application/octet-stream")
+
+
+@router.get("/{claim_id}/photos/{photo_id}")
+def get_photo(claim_id: int, photo_id: int, db: Session = Depends(get_db),
+              user: User = Depends(require_policyholder)):
+    return photo_response(_get_own_claim(db, claim_id, user), photo_id)
+
+
+@router.delete("/{claim_id}/photos/{photo_id}", response_model=ClaimOut)
+def delete_photo(claim_id: int, photo_id: int, db: Session = Depends(get_db),
+                 user: User = Depends(require_policyholder)):
+    """The policyholder can remove a photo while the claim can still be changed."""
+    claim = _get_own_claim(db, claim_id, user)
+    _require_editable(claim)
+    photo = next((p for p in claim.photos if p.id == photo_id), None)
+    if photo is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Photo not found")
+    try:
+        photo_file(photo.file_path).unlink()
+    except FileNotFoundError:
+        pass
+    db.delete(photo)
+    log_event(db, claim.id, f"user:{user.id}", "photo_removed", {"name": photo.original_name})
+    db.commit()
+    db.refresh(claim)
+    return ClaimOut.from_claim(claim)

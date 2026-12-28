@@ -1,4 +1,5 @@
 import os
+import tempfile
 
 # Test settings: must be set before the app is imported.
 os.environ.setdefault("GROQ_API_KEY", "test-key")
@@ -7,6 +8,7 @@ os.environ["DATABASE_URL"] = "sqlite://"  # in-memory database
 os.environ["BCRYPT_ROUNDS"] = "4"  # fast password hashing in tests
 os.environ["AUTO_INDEX_POLICIES"] = "false"  # tests index the policies they need
 os.environ["EMBEDDER"] = "hashing"
+os.environ["UPLOAD_DIR"] = tempfile.mkdtemp(prefix="claimassist-test-uploads-")
 
 import pytest  # noqa: E402
 

@@ -32,6 +32,50 @@ class DecisionOut(BaseModel):
     decided_at: datetime
 
 
+class PhotoOut(BaseModel):
+    id: int
+    original_name: Optional[str]
+    content_type: Optional[str]
+    size_bytes: Optional[int]
+    uploaded_at: datetime
+
+
+class TimelineEntry(BaseModel):
+    """US-05: one step in the claim's history, in words the policyholder understands."""
+
+    at: datetime
+    label: str
+    detail: Optional[str] = None
+
+
+DECISION_LABELS = {
+    "approve": "Approved",
+    "reject": "Rejected",
+    "request_info": "More information needed",
+    "edit": "A claims handler corrected the claim details",
+}
+
+
+def build_timeline(claim: Claim) -> list[TimelineEntry]:
+    """Only human steps; internal AI steps stay in the audit log."""
+    entries, submitted = [], 0
+    for e in sorted(claim.audit_entries, key=lambda e: e.id):
+        if e.event_type == "claim_created":
+            entries.append(TimelineEntry(at=e.created_at, label="Claim started"))
+        elif e.event_type == "claim_submitted":
+            submitted += 1
+            entries.append(TimelineEntry(at=e.created_at, label="Submitted" if submitted == 1 else "Submitted again"))
+        elif e.event_type == "photo_uploaded":
+            entries.append(TimelineEntry(at=e.created_at, label="Photo added"))
+        elif e.event_type == "review_started":
+            entries.append(TimelineEntry(at=e.created_at, label="A claims handler started reviewing your claim"))
+        elif e.event_type == "handler_decision":
+            action = e.details.get("action")
+            entries.append(TimelineEntry(at=e.created_at, label=DECISION_LABELS.get(action, "Updated"),
+                                         detail=e.details.get("reason")))
+    return entries
+
+
 class ClaimOut(BaseModel):
     id: int
     status: str
@@ -41,6 +85,8 @@ class ClaimOut(BaseModel):
     missing_fields: list[str]
     follow_up_questions: list[str]
     latest_decision: Optional[DecisionOut]
+    photos: list[PhotoOut]
+    timeline: list[TimelineEntry]
     created_at: datetime
 
     @classmethod
@@ -58,6 +104,10 @@ class ClaimOut(BaseModel):
             follow_up_questions=claim.follow_up_questions if missing else [],
             latest_decision=DecisionOut(action=latest.action, reason=latest.reason,
                                         decided_at=latest.decided_at) if latest else None,
+            photos=[PhotoOut(id=p.id, original_name=p.original_name, content_type=p.content_type,
+                             size_bytes=p.size_bytes, uploaded_at=p.uploaded_at)
+                    for p in sorted(claim.photos, key=lambda p: p.id)],
+            timeline=build_timeline(claim),
             created_at=claim.created_at,
         )
 
