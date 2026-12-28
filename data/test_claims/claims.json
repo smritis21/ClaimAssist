@@ -1,38 +1,763 @@
 [
-  {"id": "C01", "reference_date": "2026-12-27",
-   "text": "Yesterday someone reversed into my parked car at the Albert Heijn car park in Leiden. The rear bumper is dented. Nobody was hurt.",
-   "expected": {"claim_type": "motor", "incident_date": "2026-12-26", "location": ["albert heijn", "leiden"], "damage_description": ["bumper"], "third_party_involved": "yes", "injuries": "no"}},
-  {"id": "C02", "reference_date": "2026-12-27",
-   "text": "On 20 December a pipe burst in my kitchen in Utrecht and water damaged the floor and cabinets. I was alone at home and not injured.",
-   "expected": {"claim_type": "home", "incident_date": "2026-12-20", "location": ["utrecht", "kitchen"], "damage_description": ["floor", "cabinet", "water"], "third_party_involved": "no", "injuries": "no"}},
-  {"id": "C03", "reference_date": "2026-12-27",
-   "text": "My suitcase was stolen at Schiphol Airport on 15 December 2026. It had my laptop and clothes in it. I wasn't hurt.",
-   "expected": {"claim_type": "travel", "incident_date": "2026-12-15", "location": ["schiphol"], "damage_description": ["suitcase", "stolen", "laptop"], "third_party_involved": "yes", "injuries": "no"}},
-  {"id": "C04", "reference_date": "2026-12-27",
-   "text": "My stuff got damaged.",
-   "expected": {"claim_type": null, "incident_date": null, "location": null, "damage_description": ["damaged"], "third_party_involved": "unknown", "injuries": "unknown"}},
-  {"id": "C05", "reference_date": "2026-12-27",
-   "text": "This morning a car drove into the back of my car at a traffic light on the A4 near Den Haag. The boot is crushed and my neck hurts.",
-   "expected": {"claim_type": "motor", "incident_date": "2026-12-27", "location": ["a4", "den haag"], "damage_description": ["boot"], "third_party_involved": "yes", "injuries": "yes"}},
-  {"id": "C06", "reference_date": "2026-12-27",
-   "text": "Last night the storm blew tiles off my roof in Rotterdam and rain came into the attic. No one was hurt.",
-   "expected": {"claim_type": "home", "incident_date": "2026-12-26", "location": ["rotterdam"], "damage_description": ["roof", "tile", "attic"], "third_party_involved": "no", "injuries": "no"}},
-  {"id": "C07", "reference_date": "2026-12-27",
-   "text": "Someone broke into my apartment in Delft and took my TV and jewellery. Nobody was home.",
-   "expected": {"claim_type": "home", "incident_date": null, "location": ["delft"], "damage_description": ["tv", "jewel"], "third_party_involved": "yes", "injuries": "no"}},
-  {"id": "C08", "reference_date": "2026-12-27",
-   "text": "On 10 December my phone fell out of my pocket and the screen cracked.",
-   "expected": {"claim_type": "other", "incident_date": "2026-12-10", "location": null, "damage_description": ["screen"], "third_party_involved": "no", "injuries": "unknown"}},
-  {"id": "C09", "reference_date": "2026-12-27",
-   "text": "During my trip to Barcelona on 2 December, the airline damaged my suitcase. One of the wheels broke off. I'm fine.",
-   "expected": {"claim_type": "travel", "incident_date": "2026-12-02", "location": ["barcelona"], "damage_description": ["wheel", "suitcase"], "third_party_involved": "yes", "injuries": "no"}},
-  {"id": "C10", "reference_date": "2026-12-27",
-   "text": "I slid on ice yesterday and hit a lamppost in Haarlem. The front of my car is damaged but I'm okay.",
-   "expected": {"claim_type": "motor", "incident_date": "2026-12-26", "location": ["haarlem"], "damage_description": ["front"], "third_party_involved": "no", "injuries": "no"}},
-  {"id": "C11", "reference_date": "2026-12-27",
-   "text": "A candle set my curtains on fire on 23 December at my house in Leiden. The living room walls are black from smoke. My son burned his hand slightly.",
-   "expected": {"claim_type": "home", "incident_date": "2026-12-23", "location": ["leiden"], "damage_description": ["curtain", "smoke", "wall"], "third_party_involved": "no", "injuries": "yes"}},
-  {"id": "C12", "reference_date": "2026-12-27",
-   "text": "My car was damaged three days ago.",
-   "expected": {"claim_type": "motor", "incident_date": "2026-12-24", "location": null, "damage_description": ["damaged"], "third_party_involved": "unknown", "injuries": "unknown"}}
+  {
+    "id": "C01",
+    "reference_date": "2026-12-27",
+    "text": "Yesterday someone reversed into my parked car at the Albert Heijn car park in Leiden. The rear bumper is dented. Nobody was hurt.",
+    "expected": {
+      "claim_type": "motor",
+      "incident_date": "2026-12-26",
+      "location": [
+        "albert heijn",
+        "leiden"
+      ],
+      "damage_description": [
+        "bumper"
+      ],
+      "third_party_involved": "yes",
+      "injuries": "no"
+    }
+  },
+  {
+    "id": "C02",
+    "reference_date": "2026-12-27",
+    "text": "On 20 December a pipe burst in my kitchen in Utrecht and water damaged the floor and cabinets. I was alone at home and not injured.",
+    "expected": {
+      "claim_type": "home",
+      "incident_date": "2026-12-20",
+      "location": [
+        "utrecht",
+        "kitchen"
+      ],
+      "damage_description": [
+        "floor",
+        "cabinet",
+        "water"
+      ],
+      "third_party_involved": "no",
+      "injuries": "no"
+    }
+  },
+  {
+    "id": "C03",
+    "reference_date": "2026-12-27",
+    "text": "My suitcase was stolen at Schiphol Airport on 15 December 2026. It had my laptop and clothes in it. I wasn't hurt.",
+    "expected": {
+      "claim_type": "travel",
+      "incident_date": "2026-12-15",
+      "location": [
+        "schiphol"
+      ],
+      "damage_description": [
+        "suitcase",
+        "stolen",
+        "laptop"
+      ],
+      "third_party_involved": "yes",
+      "injuries": "no"
+    }
+  },
+  {
+    "id": "C04",
+    "reference_date": "2026-12-27",
+    "text": "My stuff got damaged.",
+    "expected": {
+      "claim_type": null,
+      "incident_date": null,
+      "location": null,
+      "damage_description": [
+        "damaged"
+      ],
+      "third_party_involved": "unknown",
+      "injuries": "unknown"
+    }
+  },
+  {
+    "id": "C05",
+    "reference_date": "2026-12-27",
+    "text": "This morning a car drove into the back of my car at a traffic light on the A4 near Den Haag. The boot is crushed and my neck hurts.",
+    "expected": {
+      "claim_type": "motor",
+      "incident_date": "2026-12-27",
+      "location": [
+        "a4",
+        "den haag"
+      ],
+      "damage_description": [
+        "boot"
+      ],
+      "third_party_involved": "yes",
+      "injuries": "yes"
+    }
+  },
+  {
+    "id": "C06",
+    "reference_date": "2026-12-27",
+    "text": "Last night the storm blew tiles off my roof in Rotterdam and rain came into the attic. No one was hurt.",
+    "expected": {
+      "claim_type": "home",
+      "incident_date": "2026-12-26",
+      "location": [
+        "rotterdam"
+      ],
+      "damage_description": [
+        "roof",
+        "tile",
+        "attic"
+      ],
+      "third_party_involved": "no",
+      "injuries": "no"
+    }
+  },
+  {
+    "id": "C07",
+    "reference_date": "2026-12-27",
+    "text": "Someone broke into my apartment in Delft and took my TV and jewellery. Nobody was home.",
+    "expected": {
+      "claim_type": "home",
+      "incident_date": null,
+      "location": [
+        "delft"
+      ],
+      "damage_description": [
+        "tv",
+        "jewel"
+      ],
+      "third_party_involved": "yes",
+      "injuries": "no"
+    }
+  },
+  {
+    "id": "C08",
+    "reference_date": "2026-12-27",
+    "text": "On 10 December my phone fell out of my pocket and the screen cracked.",
+    "expected": {
+      "claim_type": "other",
+      "incident_date": "2026-12-10",
+      "location": null,
+      "damage_description": [
+        "screen"
+      ],
+      "third_party_involved": "no",
+      "injuries": "unknown"
+    }
+  },
+  {
+    "id": "C09",
+    "reference_date": "2026-12-27",
+    "text": "During my trip to Barcelona on 2 December, the airline damaged my suitcase. One of the wheels broke off. I'm fine.",
+    "expected": {
+      "claim_type": "travel",
+      "incident_date": "2026-12-02",
+      "location": [
+        "barcelona"
+      ],
+      "damage_description": [
+        "wheel",
+        "suitcase"
+      ],
+      "third_party_involved": "yes",
+      "injuries": "no"
+    }
+  },
+  {
+    "id": "C10",
+    "reference_date": "2026-12-27",
+    "text": "I slid on ice yesterday and hit a lamppost in Haarlem. The front of my car is damaged but I'm okay.",
+    "expected": {
+      "claim_type": "motor",
+      "incident_date": "2026-12-26",
+      "location": [
+        "haarlem"
+      ],
+      "damage_description": [
+        "front"
+      ],
+      "third_party_involved": "no",
+      "injuries": "no"
+    }
+  },
+  {
+    "id": "C11",
+    "reference_date": "2026-12-27",
+    "text": "A candle set my curtains on fire on 23 December at my house in Leiden. The living room walls are black from smoke. My son burned his hand slightly.",
+    "expected": {
+      "claim_type": "home",
+      "incident_date": "2026-12-23",
+      "location": [
+        "leiden"
+      ],
+      "damage_description": [
+        "curtain",
+        "smoke",
+        "wall"
+      ],
+      "third_party_involved": "no",
+      "injuries": "yes"
+    }
+  },
+  {
+    "id": "C12",
+    "reference_date": "2026-12-27",
+    "text": "My car was damaged three days ago.",
+    "expected": {
+      "claim_type": "motor",
+      "incident_date": "2026-12-24",
+      "location": null,
+      "damage_description": [
+        "damaged"
+      ],
+      "third_party_involved": "unknown",
+      "injuries": "unknown"
+    }
+  },
+  {
+    "id": "C13",
+    "reference_date": "2026-12-27",
+    "text": "Two days ago a cyclist crashed into my car door in Amsterdam while I was getting out. The door has a big dent. The cyclist had a scraped knee.",
+    "expected": {
+      "claim_type": "motor",
+      "incident_date": "2026-12-25",
+      "location": [
+        "amsterdam"
+      ],
+      "damage_description": [
+        "door",
+        "dent"
+      ],
+      "third_party_involved": "yes",
+      "injuries": "yes"
+    }
+  },
+  {
+    "id": "C14",
+    "reference_date": "2026-12-27",
+    "text": "My washing machine leaked overnight on 19 December and soaked the laminate floor in our flat in Groningen. Everyone is fine.",
+    "expected": {
+      "claim_type": "home",
+      "incident_date": "2026-12-19",
+      "location": [
+        "groningen"
+      ],
+      "damage_description": [
+        "floor",
+        "laminate",
+        "washing"
+      ],
+      "third_party_involved": "no",
+      "injuries": "no"
+    }
+  },
+  {
+    "id": "C15",
+    "reference_date": "2026-12-27",
+    "text": "I got food poisoning in Lisbon on 8 December and spent two nights in hospital.",
+    "expected": {
+      "claim_type": "travel",
+      "incident_date": "2026-12-08",
+      "location": [
+        "lisbon"
+      ],
+      "damage_description": [
+        "hospital",
+        "food poisoning",
+        "illness"
+      ],
+      "third_party_involved": [
+        "no",
+        "unknown"
+      ],
+      "injuries": "yes"
+    }
+  },
+  {
+    "id": "C16",
+    "reference_date": "2026-12-27",
+    "text": "hi my bike got stolen yesterday outside leiden centraal, i locked it but the lock was cut",
+    "expected": {
+      "claim_type": [
+        "other",
+        "home"
+      ],
+      "incident_date": "2026-12-26",
+      "location": [
+        "leiden centraal",
+        "leiden"
+      ],
+      "damage_description": [
+        "bike",
+        "stolen",
+        "bicycle"
+      ],
+      "third_party_involved": "yes",
+      "injuries": "unknown"
+    }
+  },
+  {
+    "id": "C17",
+    "reference_date": "2026-12-27",
+    "text": "Hail on 14 December left dozens of small dents on the roof and bonnet of my car, parked on the street in Eindhoven. I wasn't in it.",
+    "expected": {
+      "claim_type": "motor",
+      "incident_date": "2026-12-14",
+      "location": [
+        "eindhoven"
+      ],
+      "damage_description": [
+        "dent",
+        "roof",
+        "bonnet",
+        "hail"
+      ],
+      "third_party_involved": "no",
+      "injuries": "no"
+    }
+  },
+  {
+    "id": "C18",
+    "reference_date": "2026-12-27",
+    "text": "Our neighbour's tree fell on our garden shed during the storm last night in Amersfoort. The shed roof is broken. No injuries.",
+    "expected": {
+      "claim_type": "home",
+      "incident_date": "2026-12-26",
+      "location": [
+        "amersfoort"
+      ],
+      "damage_description": [
+        "shed",
+        "roof"
+      ],
+      "third_party_involved": "yes",
+      "injuries": "no"
+    }
+  },
+  {
+    "id": "C19",
+    "reference_date": "2026-12-27",
+    "text": "I had to cancel my holiday to Thailand because my father had a heart attack on 21 December. The flights cost 1,400 euros and can't be refunded.",
+    "expected": {
+      "claim_type": "travel",
+      "incident_date": "2026-12-21",
+      "location": [
+        "thailand"
+      ],
+      "damage_description": [
+        "cancel",
+        "flight",
+        "holiday"
+      ],
+      "third_party_involved": [
+        "no",
+        "unknown"
+      ],
+      "injuries": "unknown"
+    }
+  },
+  {
+    "id": "C20",
+    "reference_date": "2026-12-27",
+    "text": "Somebody keyed the whole left side of my car while it was parked in a garage in Rotterdam. I found it this morning.",
+    "expected": {
+      "claim_type": "motor",
+      "incident_date": [
+        "2026-12-27",
+        null
+      ],
+      "location": [
+        "rotterdam",
+        "garage"
+      ],
+      "damage_description": [
+        "key",
+        "scratch",
+        "side"
+      ],
+      "third_party_involved": "yes",
+      "injuries": "unknown"
+    }
+  },
+  {
+    "id": "C21",
+    "reference_date": "2026-12-27",
+    "text": "Water is coming through the ceiling of my bathroom in Den Bosch. It started on 24 December. I think the flat upstairs has a leak.",
+    "expected": {
+      "claim_type": "home",
+      "incident_date": "2026-12-24",
+      "location": [
+        "den bosch",
+        "bathroom"
+      ],
+      "damage_description": [
+        "ceiling",
+        "water",
+        "leak"
+      ],
+      "third_party_involved": [
+        "yes",
+        "unknown"
+      ],
+      "injuries": "unknown"
+    }
+  },
+  {
+    "id": "C22",
+    "reference_date": "2026-12-27",
+    "text": "I dropped my camera into a canal in Venice on 5 December. It doesn't work anymore. I'm fine, just sad.",
+    "expected": {
+      "claim_type": [
+        "travel",
+        "other"
+      ],
+      "incident_date": "2026-12-05",
+      "location": [
+        "venice",
+        "canal"
+      ],
+      "damage_description": [
+        "camera"
+      ],
+      "third_party_involved": "no",
+      "injuries": "no"
+    }
+  },
+  {
+    "id": "C23",
+    "reference_date": "2026-12-27",
+    "text": "A van hit me from the side at a roundabout in Zwolle on 18 December. My passenger door is pushed in and I have bruises on my arm. The van driver gave me his insurance details.",
+    "expected": {
+      "claim_type": "motor",
+      "incident_date": "2026-12-18",
+      "location": [
+        "zwolle",
+        "roundabout"
+      ],
+      "damage_description": [
+        "door",
+        "passenger"
+      ],
+      "third_party_involved": "yes",
+      "injuries": "yes"
+    }
+  },
+  {
+    "id": "C24",
+    "reference_date": "2026-12-27",
+    "text": "My kitchen caught fire while I was cooking on 22 December in Nijmegen. The cooker hood and the cupboards above it are burnt. I wasn't hurt.",
+    "expected": {
+      "claim_type": "home",
+      "incident_date": "2026-12-22",
+      "location": [
+        "nijmegen",
+        "kitchen"
+      ],
+      "damage_description": [
+        "cooker",
+        "hood",
+        "cupboard",
+        "burn"
+      ],
+      "third_party_involved": "no",
+      "injuries": "no"
+    }
+  },
+  {
+    "id": "C25",
+    "reference_date": "2026-12-27",
+    "text": "Something happened to my car.",
+    "expected": {
+      "claim_type": "motor",
+      "incident_date": null,
+      "location": null,
+      "damage_description": null,
+      "third_party_involved": "unknown",
+      "injuries": "unknown"
+    }
+  },
+  {
+    "id": "C26",
+    "reference_date": "2026-12-27",
+    "text": "On 11 December my luggage didn't arrive in Oslo. The airline found it four days later but I had to buy clothes and a toothbrush.",
+    "expected": {
+      "claim_type": "travel",
+      "incident_date": "2026-12-11",
+      "location": [
+        "oslo"
+      ],
+      "damage_description": [
+        "luggage",
+        "delay",
+        "clothes"
+      ],
+      "third_party_involved": "yes",
+      "injuries": "no"
+    }
+  },
+  {
+    "id": "C27",
+    "reference_date": "2026-12-27",
+    "text": "Last week a delivery truck reversed into my garden wall in Haarlem. Half the wall fell down. No one was standing there.",
+    "expected": {
+      "claim_type": "home",
+      "incident_date": null,
+      "location": [
+        "haarlem",
+        "garden"
+      ],
+      "damage_description": [
+        "wall"
+      ],
+      "third_party_involved": "yes",
+      "injuries": "no"
+    }
+  },
+  {
+    "id": "C28",
+    "reference_date": "2026-12-27",
+    "text": "My laptop was stolen from my backpack on the train from Utrecht to Amsterdam yesterday.",
+    "expected": {
+      "claim_type": [
+        "other",
+        "travel"
+      ],
+      "incident_date": "2026-12-26",
+      "location": [
+        "train",
+        "utrecht",
+        "amsterdam"
+      ],
+      "damage_description": [
+        "laptop",
+        "stolen"
+      ],
+      "third_party_involved": "yes",
+      "injuries": "unknown"
+    }
+  },
+  {
+    "id": "C29",
+    "reference_date": "2026-12-27",
+    "text": "I reversed into a bollard at the supermarket in Alkmaar on 16 December. Only the rear bumper is cracked, I'm completely fine.",
+    "expected": {
+      "claim_type": "motor",
+      "incident_date": "2026-12-16",
+      "location": [
+        "alkmaar",
+        "supermarket"
+      ],
+      "damage_description": [
+        "bumper",
+        "crack"
+      ],
+      "third_party_involved": "no",
+      "injuries": "no"
+    }
+  },
+  {
+    "id": "C30",
+    "reference_date": "2026-12-27",
+    "text": "Burst pipe in the basement on 20 Dec, about 10 cm of water, the boiler and some boxes are ruined. Address is in Maastricht. Nobody got hurt.",
+    "expected": {
+      "claim_type": "home",
+      "incident_date": "2026-12-20",
+      "location": [
+        "maastricht",
+        "basement"
+      ],
+      "damage_description": [
+        "boiler",
+        "box",
+        "water"
+      ],
+      "third_party_involved": "no",
+      "injuries": "no"
+    }
+  },
+  {
+    "id": "C31",
+    "reference_date": "2026-12-27",
+    "text": "I slipped on ice on the street in Prague on 3 December and broke my wrist. I needed surgery there.",
+    "expected": {
+      "claim_type": "travel",
+      "incident_date": "2026-12-03",
+      "location": [
+        "prague"
+      ],
+      "damage_description": [
+        "wrist",
+        "surgery",
+        "broke"
+      ],
+      "third_party_involved": [
+        "no",
+        "unknown"
+      ],
+      "injuries": "yes"
+    }
+  },
+  {
+    "id": "C32",
+    "reference_date": "2026-12-27",
+    "text": "My parked car was hit by a car that drove away, I don't know who it was. Happened between 22:00 and 07:00 last night on Hooigracht in Leiden. Wing mirror smashed and the side is scratched.",
+    "expected": {
+      "claim_type": "motor",
+      "incident_date": "2026-12-26",
+      "location": [
+        "hooigracht",
+        "leiden"
+      ],
+      "damage_description": [
+        "mirror",
+        "scratch"
+      ],
+      "third_party_involved": "yes",
+      "injuries": "unknown"
+    }
+  },
+  {
+    "id": "C33",
+    "reference_date": "2026-12-27",
+    "text": "Lightning hit our house in Apeldoorn on 17 December. The TV, router and fridge stopped working. We are all okay.",
+    "expected": {
+      "claim_type": "home",
+      "incident_date": "2026-12-17",
+      "location": [
+        "apeldoorn"
+      ],
+      "damage_description": [
+        "tv",
+        "router",
+        "fridge"
+      ],
+      "third_party_involved": "no",
+      "injuries": "no"
+    }
+  },
+  {
+    "id": "C34",
+    "reference_date": "2026-12-27",
+    "text": "My glasses broke when my friend accidentally sat on them on 13 December.",
+    "expected": {
+      "claim_type": "other",
+      "incident_date": "2026-12-13",
+      "location": null,
+      "damage_description": [
+        "glasses"
+      ],
+      "third_party_involved": "yes",
+      "injuries": "unknown"
+    }
+  },
+  {
+    "id": "C35",
+    "reference_date": "2026-12-27",
+    "text": "A deer jumped in front of my car on the N11 near Alphen aan den Rijn this evening. The front grille and the left headlight are broken. I'm shaken but not hurt.",
+    "expected": {
+      "claim_type": "motor",
+      "incident_date": "2026-12-27",
+      "location": [
+        "n11",
+        "alphen"
+      ],
+      "damage_description": [
+        "grille",
+        "headlight"
+      ],
+      "third_party_involved": "no",
+      "injuries": "no"
+    }
+  },
+  {
+    "id": "C36",
+    "reference_date": "2026-12-27",
+    "text": "Thieves broke the window of my holiday apartment in Nice on 9 December and stole my passport and 150 euros cash. I reported it to the police the same day.",
+    "expected": {
+      "claim_type": "travel",
+      "incident_date": "2026-12-09",
+      "location": [
+        "nice"
+      ],
+      "damage_description": [
+        "passport",
+        "cash",
+        "window"
+      ],
+      "third_party_involved": "yes",
+      "injuries": "unknown"
+    }
+  },
+  {
+    "id": "C37",
+    "reference_date": "2026-12-27",
+    "text": "Our roof has been leaking slowly for months and now there is mould in the bedroom in Leeuwarden.",
+    "expected": {
+      "claim_type": "home",
+      "incident_date": null,
+      "location": [
+        "leeuwarden",
+        "bedroom"
+      ],
+      "damage_description": [
+        "mould",
+        "leak",
+        "roof"
+      ],
+      "third_party_involved": "no",
+      "injuries": "unknown"
+    }
+  },
+  {
+    "id": "C38",
+    "reference_date": "2026-12-27",
+    "text": "Yesterday I drove into the back of another car in a traffic jam on the A12 near Gouda. My bonnet is bent and the other driver said her back hurts.",
+    "expected": {
+      "claim_type": "motor",
+      "incident_date": "2026-12-26",
+      "location": [
+        "a12",
+        "gouda"
+      ],
+      "damage_description": [
+        "bonnet"
+      ],
+      "third_party_involved": "yes",
+      "injuries": "yes"
+    }
+  },
+  {
+    "id": "C39",
+    "reference_date": "2026-12-27",
+    "text": "I kicked a football through our living room window in Delft on 21 December. Just the glass is broken, nobody was hurt.",
+    "expected": {
+      "claim_type": "home",
+      "incident_date": "2026-12-21",
+      "location": [
+        "delft",
+        "living room"
+      ],
+      "damage_description": [
+        "window",
+        "glass"
+      ],
+      "third_party_involved": "no",
+      "injuries": "no"
+    }
+  },
+  {
+    "id": "C40",
+    "reference_date": "2026-12-27",
+    "text": "The airline cancelled my flight home from Dublin on 7 December and I had to pay for an extra night in a hotel.",
+    "expected": {
+      "claim_type": "travel",
+      "incident_date": "2026-12-07",
+      "location": [
+        "dublin"
+      ],
+      "damage_description": [
+        "flight",
+        "cancel",
+        "hotel"
+      ],
+      "third_party_involved": "yes",
+      "injuries": "unknown"
+    }
+  }
 ]

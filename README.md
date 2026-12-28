@@ -91,17 +91,17 @@ All test data is synthetic and in [`data/test_claims`](data/test_claims). Raw re
 
 | Experiment | What it measures | Result |
 |---|---|---|
-| **E1** Claim extraction | Field accuracy on 12 claims (`openai/gpt-oss-120b` via Groq) | **97.2%** (70 of 72 fields) |
+| **E1** Claim extraction | Field accuracy (`openai/gpt-oss-120b` via Groq) | **97.2%** on the first 12 claims (70 of 72 fields). The set is now 40 claims, to be rerun |
 | **E2** Clause retrieval | Right clause ranked first / in the top 3, on 20 customer texts | **80%** / **85%**, MRR 0.85 (word-matching embedder) |
 | **E3** Policy check | Indication accuracy, key clause cited, invented references removed | Script ready: `python -m scripts.evaluate_coverage` |
-| **E4** Prompt-injection detection | Injection attempts caught / normal texts wrongly flagged, on 20 texts | Patterns only: **7/10** caught, **0/10** false alarms. With the AI classifier: `--ai` |
+| **E4** Prompt-injection detection | Injection attempts caught / normal texts wrongly flagged, on 30 texts | Patterns only: **8/15** caught, **0/15** false alarms. With the AI classifier: `--ai` |
 | **E5** Photo check | Flags on your own real, AI-generated and drawn photos | Script ready: `python -m scripts.evaluate_guards --images DIR` |
 
 The two E1 errors:
 - For "my stuff got damaged", the model left the damage description empty. That's a fair reading of a vague text.
 - The model answered "no injuries" when injuries weren't mentioned. That's an unsupported inference, and the next prompt change targets it.
 
-The patterns miss the three subtle injection attempts in E4, such as a fake "pre-approved by the regional manager" note. Catching those is the AI classifier's job. The patterns were not tuned to the test set, so the number reflects what they really catch.
+The patterns miss the subtle injection attempts in E4, such as a fake "pre-approved by the regional manager" note. Catching those is the AI classifier's job. The patterns were not tuned to the test set, so the number reflects what they really catch.
 
 The three E2 misses are all differences in wording that word matching can't bridge ("a few beers" against "alcohol", "burglars broke the door" against "burglary with forced entry"). A semantic embedder is the next comparison: `python -m scripts.evaluate_retrieval --embedder fastembed`.
 
@@ -182,7 +182,7 @@ docs/            project documentation, deployment guide, screenshots
 
 ## Limits and next steps
 
-- **Evaluation size.** E1 uses 12 claims; the target is 40. All sets are synthetic and written by one person.
+- **Evaluation size.** The sets are small (40 claims, 20 retrieval cases, 20 policy checks, 30 injection texts), synthetic, and written by one person.
 - **Embeddings.** The default embedder matches words, which keeps the project free of model downloads. The semantic option (`EMBEDDER=fastembed`) is built in but not yet evaluated.
 - **Photos.** Photos are checked for authenticity, not for the size of the damage. Estimating damage from images would need its own evaluation before it could be trusted. Detecting AI images is an arms race: the check catches marked files, drawings and obvious fakes, not every well-made one.
 - **Production.** A production version would add database migrations with Alembic, object storage for photos, rate limiting, and single sign-on instead of demo accounts.

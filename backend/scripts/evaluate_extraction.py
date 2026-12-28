@@ -23,9 +23,16 @@ def to_str(value):
     return value.value if hasattr(value, "value") else str(value)
 
 
-def field_correct(expected, predicted) -> bool:
-    if isinstance(expected, list):  # keyword match for text fields
-        return predicted is not None and any(k in predicted.lower() for k in expected)
+TEXT_FIELDS = {"location", "damage_description"}
+
+
+def field_correct(field, expected, predicted) -> bool:
+    """Text fields: any keyword matches. Other fields: exact value, or one of a list of accepted values
+    (used where more than one answer is fair, e.g. a stolen bike can be an 'other' or a 'home' claim)."""
+    if isinstance(expected, list):
+        if field in TEXT_FIELDS:
+            return predicted is not None and any(k in predicted.lower() for k in expected)
+        return predicted in expected
     return expected == predicted
 
 
@@ -46,7 +53,7 @@ def main():
         for field in FIELDS:
             expected = case["expected"][field]
             predicted = to_str(getattr(claim, field))
-            if field_correct(expected, predicted):
+            if field_correct(field, expected, predicted):
                 correct[field] += 1
             else:
                 errors.append({"id": case["id"], "field": field,

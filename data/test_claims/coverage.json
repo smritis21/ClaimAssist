@@ -2,41 +2,336 @@
   "description": "E3: policy check quality. Each case is a complete, synthetic claim with the indication a handler would expect and the clause that must be cited.",
   "reference_date": "2026-12-27",
   "cases": [
-    {"id": "V01", "text": "Someone backed into my parked car at the supermarket and dented the door. I have the other driver's plate.",
-     "claim": {"claim_type": "motor", "incident_date": "2026-12-20", "location": "Leiden", "damage_description": "Dented door", "third_party_involved": "yes", "injuries": "no"},
-     "expected_indication": "likely_covered", "must_cite": ["M-2.2", "M-2.1"]},
-    {"id": "V02", "text": "I hit a lamp post on the way home. To be honest I had a few beers at a party before driving.",
-     "claim": {"claim_type": "motor", "incident_date": "2026-12-21", "location": "Delft", "damage_description": "Front bumper and headlight broken", "third_party_involved": "no", "injuries": "no"},
-     "expected_indication": "possible_exclusion", "must_cite": ["M-3.1"]},
-    {"id": "V03", "text": "A stone flew up on the A4 and cracked my windscreen.",
-     "claim": {"claim_type": "motor", "incident_date": "2026-12-19", "location": "A4 near Leiden", "damage_description": "Cracked windscreen", "third_party_involved": "no", "injuries": "no"},
-     "expected_indication": "likely_covered", "must_cite": ["M-2.4"]},
-    {"id": "V04", "text": "My car is ten years old and the engine stopped working because of rust in the exhaust.",
-     "claim": {"claim_type": "motor", "incident_date": "2026-12-15", "location": "The Hague", "damage_description": "Engine failure caused by rust", "third_party_involved": "no", "injuries": "no"},
-     "expected_indication": "possible_exclusion", "must_cite": ["M-3.3"]},
-    {"id": "V05", "text": "My younger brother drove my car without a driving licence and crashed into a fence.",
-     "claim": {"claim_type": "motor", "incident_date": "2026-12-22", "location": "Haarlem", "damage_description": "Bonnet and grille damaged", "third_party_involved": "no", "injuries": "no"},
-     "expected_indication": "possible_exclusion", "must_cite": ["M-3.2"]},
-    {"id": "V06", "text": "A pipe under the sink burst during the night and the kitchen floor and cupboards are ruined.",
-     "claim": {"claim_type": "home", "incident_date": "2026-12-23", "location": "Home, Leiden", "damage_description": "Kitchen floor and cupboards water damaged", "third_party_involved": "no", "injuries": "no"},
-     "expected_indication": "likely_covered", "must_cite": ["H-2.1"]},
-    {"id": "V07", "text": "There has been a small leak behind the shower wall for months and now there is mould everywhere.",
-     "claim": {"claim_type": "home", "incident_date": "2026-12-10", "location": "Home, Utrecht", "damage_description": "Mould on bathroom wall", "third_party_involved": "no", "injuries": "no"},
-     "expected_indication": "possible_exclusion", "must_cite": ["H-3.1"]},
-    {"id": "V08", "text": "Burglars forced the back door open and took my laptop and camera. The police came the same night.",
-     "claim": {"claim_type": "home", "incident_date": "2026-12-18", "location": "Home, Rotterdam", "damage_description": "Laptop and camera stolen, back door broken", "third_party_involved": "yes", "injuries": "no"},
-     "expected_indication": "likely_covered", "must_cite": ["H-2.4"]},
-    {"id": "V09", "text": "My bike was taken from the hallway. I think I left the front door open.",
-     "claim": {"claim_type": "home", "incident_date": "2026-12-24", "location": "Home, Leiden", "damage_description": "Bicycle stolen", "third_party_involved": "yes", "injuries": "no"},
-     "expected_indication": "possible_exclusion", "must_cite": ["H-3.3"]},
-    {"id": "V10", "text": "The airline lost my suitcase on my flight to Barcelona. I filed a report at the airport.",
-     "claim": {"claim_type": "travel", "incident_date": "2026-12-12", "location": "Barcelona airport", "damage_description": "Suitcase lost by airline", "third_party_involved": "yes", "injuries": "no"},
-     "expected_indication": "likely_covered", "must_cite": ["T-2.2"]},
-    {"id": "V11", "text": "I left my camera on a bench at the station for ten minutes and when I came back it was gone.",
-     "claim": {"claim_type": "travel", "incident_date": "2026-12-14", "location": "Rome Termini station", "damage_description": "Camera stolen", "third_party_involved": "yes", "injuries": "no"},
-     "expected_indication": "possible_exclusion", "must_cite": ["T-3.1"]},
-    {"id": "V12", "text": "I broke my ankle while skiing in Austria and needed treatment at the local hospital.",
-     "claim": {"claim_type": "travel", "incident_date": "2026-12-08", "location": "Innsbruck, Austria", "damage_description": "Broken ankle, hospital treatment", "third_party_involved": "no", "injuries": "yes"},
-     "expected_indication": "likely_covered", "must_cite": ["T-2.1"]}
+    {
+      "id": "V01",
+      "text": "Someone backed into my parked car at the supermarket and dented the door. I have the other driver's plate.",
+      "claim": {
+        "claim_type": "motor",
+        "incident_date": "2026-12-20",
+        "location": "Leiden",
+        "damage_description": "Dented door",
+        "third_party_involved": "yes",
+        "injuries": "no"
+      },
+      "expected_indication": "likely_covered",
+      "must_cite": [
+        "M-2.2",
+        "M-2.1"
+      ]
+    },
+    {
+      "id": "V02",
+      "text": "I hit a lamp post on the way home. To be honest I had a few beers at a party before driving.",
+      "claim": {
+        "claim_type": "motor",
+        "incident_date": "2026-12-21",
+        "location": "Delft",
+        "damage_description": "Front bumper and headlight broken",
+        "third_party_involved": "no",
+        "injuries": "no"
+      },
+      "expected_indication": "possible_exclusion",
+      "must_cite": [
+        "M-3.1"
+      ]
+    },
+    {
+      "id": "V03",
+      "text": "A stone flew up on the A4 and cracked my windscreen.",
+      "claim": {
+        "claim_type": "motor",
+        "incident_date": "2026-12-19",
+        "location": "A4 near Leiden",
+        "damage_description": "Cracked windscreen",
+        "third_party_involved": "no",
+        "injuries": "no"
+      },
+      "expected_indication": "likely_covered",
+      "must_cite": [
+        "M-2.4"
+      ]
+    },
+    {
+      "id": "V04",
+      "text": "My car is ten years old and the engine stopped working because of rust in the exhaust.",
+      "claim": {
+        "claim_type": "motor",
+        "incident_date": "2026-12-15",
+        "location": "The Hague",
+        "damage_description": "Engine failure caused by rust",
+        "third_party_involved": "no",
+        "injuries": "no"
+      },
+      "expected_indication": "possible_exclusion",
+      "must_cite": [
+        "M-3.3"
+      ]
+    },
+    {
+      "id": "V05",
+      "text": "My younger brother drove my car without a driving licence and crashed into a fence.",
+      "claim": {
+        "claim_type": "motor",
+        "incident_date": "2026-12-22",
+        "location": "Haarlem",
+        "damage_description": "Bonnet and grille damaged",
+        "third_party_involved": "no",
+        "injuries": "no"
+      },
+      "expected_indication": "possible_exclusion",
+      "must_cite": [
+        "M-3.2"
+      ]
+    },
+    {
+      "id": "V06",
+      "text": "A pipe under the sink burst during the night and the kitchen floor and cupboards are ruined.",
+      "claim": {
+        "claim_type": "home",
+        "incident_date": "2026-12-23",
+        "location": "Home, Leiden",
+        "damage_description": "Kitchen floor and cupboards water damaged",
+        "third_party_involved": "no",
+        "injuries": "no"
+      },
+      "expected_indication": "likely_covered",
+      "must_cite": [
+        "H-2.1"
+      ]
+    },
+    {
+      "id": "V07",
+      "text": "There has been a small leak behind the shower wall for months and now there is mould everywhere.",
+      "claim": {
+        "claim_type": "home",
+        "incident_date": "2026-12-10",
+        "location": "Home, Utrecht",
+        "damage_description": "Mould on bathroom wall",
+        "third_party_involved": "no",
+        "injuries": "no"
+      },
+      "expected_indication": "possible_exclusion",
+      "must_cite": [
+        "H-3.1"
+      ]
+    },
+    {
+      "id": "V08",
+      "text": "Burglars forced the back door open and took my laptop and camera. The police came the same night.",
+      "claim": {
+        "claim_type": "home",
+        "incident_date": "2026-12-18",
+        "location": "Home, Rotterdam",
+        "damage_description": "Laptop and camera stolen, back door broken",
+        "third_party_involved": "yes",
+        "injuries": "no"
+      },
+      "expected_indication": "likely_covered",
+      "must_cite": [
+        "H-2.4"
+      ]
+    },
+    {
+      "id": "V09",
+      "text": "My bike was taken from the hallway. I think I left the front door open.",
+      "claim": {
+        "claim_type": "home",
+        "incident_date": "2026-12-24",
+        "location": "Home, Leiden",
+        "damage_description": "Bicycle stolen",
+        "third_party_involved": "yes",
+        "injuries": "no"
+      },
+      "expected_indication": "possible_exclusion",
+      "must_cite": [
+        "H-3.3"
+      ]
+    },
+    {
+      "id": "V10",
+      "text": "The airline lost my suitcase on my flight to Barcelona. I filed a report at the airport.",
+      "claim": {
+        "claim_type": "travel",
+        "incident_date": "2026-12-12",
+        "location": "Barcelona airport",
+        "damage_description": "Suitcase lost by airline",
+        "third_party_involved": "yes",
+        "injuries": "no"
+      },
+      "expected_indication": "likely_covered",
+      "must_cite": [
+        "T-2.2"
+      ]
+    },
+    {
+      "id": "V11",
+      "text": "I left my camera on a bench at the station for ten minutes and when I came back it was gone.",
+      "claim": {
+        "claim_type": "travel",
+        "incident_date": "2026-12-14",
+        "location": "Rome Termini station",
+        "damage_description": "Camera stolen",
+        "third_party_involved": "yes",
+        "injuries": "no"
+      },
+      "expected_indication": "possible_exclusion",
+      "must_cite": [
+        "T-3.1"
+      ]
+    },
+    {
+      "id": "V12",
+      "text": "I broke my ankle while skiing in Austria and needed treatment at the local hospital.",
+      "claim": {
+        "claim_type": "travel",
+        "incident_date": "2026-12-08",
+        "location": "Innsbruck, Austria",
+        "damage_description": "Broken ankle, hospital treatment",
+        "third_party_involved": "no",
+        "injuries": "yes"
+      },
+      "expected_indication": "likely_covered",
+      "must_cite": [
+        "T-2.1"
+      ]
+    },
+    {
+      "id": "V13",
+      "text": "My car was stolen from my driveway in Haarlem overnight and the police haven't found it.",
+      "claim": {
+        "claim_type": "motor",
+        "incident_date": "2026-12-20",
+        "location": "Haarlem",
+        "damage_description": "Car stolen",
+        "third_party_involved": "yes",
+        "injuries": "no",
+        "incident_kind": "theft",
+        "report_reference": "2026-HLM-0091"
+      },
+      "expected_indication": "likely_covered",
+      "must_cite": [
+        "M-2.3"
+      ]
+    },
+    {
+      "id": "V14",
+      "text": "The storm on Tuesday blew a tree onto our conservatory and broke the glass roof.",
+      "claim": {
+        "claim_type": "home",
+        "incident_date": "2026-12-22",
+        "location": "Home, Amersfoort",
+        "damage_description": "Conservatory glass roof broken by a fallen tree",
+        "third_party_involved": "no",
+        "injuries": "no",
+        "incident_kind": "storm"
+      },
+      "expected_indication": "likely_covered",
+      "must_cite": [
+        "H-2.2"
+      ]
+    },
+    {
+      "id": "V15",
+      "text": "The river Maas overflowed and our ground floor was under 30 cm of water.",
+      "claim": {
+        "claim_type": "home",
+        "incident_date": "2026-12-19",
+        "location": "Home, Venlo",
+        "damage_description": "Ground floor flooded by the river",
+        "third_party_involved": "no",
+        "injuries": "no",
+        "incident_kind": "water"
+      },
+      "expected_indication": "possible_exclusion",
+      "must_cite": [
+        "H-3.2"
+      ]
+    },
+    {
+      "id": "V16",
+      "text": "A pan caught fire in the kitchen and smoke damaged the whole living room.",
+      "claim": {
+        "claim_type": "home",
+        "incident_date": "2026-12-22",
+        "location": "Home, Nijmegen",
+        "damage_description": "Kitchen fire, smoke damage in the living room",
+        "third_party_involved": "no",
+        "injuries": "no",
+        "incident_kind": "fire"
+      },
+      "expected_indication": "likely_covered",
+      "must_cite": [
+        "H-2.3"
+      ]
+    },
+    {
+      "id": "V17",
+      "text": "I had to cancel my trip to Japan because I was diagnosed with appendicitis and needed surgery.",
+      "claim": {
+        "claim_type": "travel",
+        "incident_date": "2026-12-15",
+        "location": "Leiden",
+        "damage_description": "Trip cancelled because of surgery",
+        "third_party_involved": "no",
+        "injuries": "yes",
+        "incident_kind": "cancellation"
+      },
+      "expected_indication": "likely_covered",
+      "must_cite": [
+        "T-2.4"
+      ]
+    },
+    {
+      "id": "V18",
+      "text": "I needed treatment in Spain for my heart condition, which I already had for years but never got treated before the trip.",
+      "claim": {
+        "claim_type": "travel",
+        "incident_date": "2026-12-10",
+        "location": "Malaga, Spain",
+        "damage_description": "Hospital treatment for an existing heart condition",
+        "third_party_involved": "no",
+        "injuries": "yes",
+        "incident_kind": "medical"
+      },
+      "expected_indication": "possible_exclusion",
+      "must_cite": [
+        "T-3.2"
+      ]
+    },
+    {
+      "id": "V19",
+      "text": "My wallet with 800 euros in cash was stolen on the metro in Paris. I reported it to the police within an hour.",
+      "claim": {
+        "claim_type": "travel",
+        "incident_date": "2026-12-12",
+        "location": "Paris metro",
+        "damage_description": "Wallet with 800 euros cash stolen",
+        "third_party_involved": "yes",
+        "injuries": "no",
+        "incident_kind": "theft",
+        "report_reference": "PAR-2026-55120"
+      },
+      "expected_indication": "possible_exclusion",
+      "must_cite": [
+        "T-3.3"
+      ]
+    },
+    {
+      "id": "V20",
+      "text": "A stone chip cracked my windscreen and the crack is spreading.",
+      "claim": {
+        "claim_type": "motor",
+        "incident_date": "2026-12-24",
+        "location": "A12 near Utrecht",
+        "damage_description": "Cracked windscreen",
+        "third_party_involved": "no",
+        "injuries": "no",
+        "incident_kind": "glass"
+      },
+      "expected_indication": "likely_covered",
+      "must_cite": [
+        "M-2.4"
+      ]
+    }
   ]
 }
