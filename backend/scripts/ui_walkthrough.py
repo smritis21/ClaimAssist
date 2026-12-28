@@ -2,8 +2,10 @@
 
 Start the backend (uvicorn app.main:app) and the frontend (npm run dev), then:
 
-    python -m scripts.ui_walkthrough                          # everything, at watching speed
-    python -m scripts.ui_walkthrough --pause 2                # slower
+    python -m scripts.ui_walkthrough                          # fast, slowing down for the --focus tests
+    python -m scripts.ui_walkthrough --focus U,I7,G5          # choose which tests to watch slowly
+    python -m scripts.ui_walkthrough --focus none             # everything fast
+    python -m scripts.ui_walkthrough --focus all              # everything slow
     python -m scripts.ui_walkthrough --sections C,D,E,F,G     # only some sections
     python -m scripts.ui_walkthrough --headlight path/to/headlight.jpg   # or put it in data/test_images/own/
 
@@ -85,8 +87,12 @@ class Walkthrough:
     def __init__(self, args):
         self.url = args.url.rstrip("/")
         self.api = args.api.rstrip("/")
-        self.pause = args.pause
-        self.type_delay = args.type_delay
+        self.fast, self.slow = args.fast, args.slow
+        focus = args.focus.strip().upper()
+        self.focus_all = focus == "ALL"
+        self.focus = set() if focus in ("", "NONE", "ALL") else {f.strip() for f in focus.split(",") if f.strip()}
+        self.pause = self.fast
+        self.type_delay = 0.0
         self.headlight = args.headlight
         self.results: list[dict] = []
         self.total_steps = 0
@@ -126,9 +132,15 @@ class Walkthrough:
         except Exception:
             pass
 
+    def is_focus(self, test_id: str) -> bool:
+        return self.focus_all or test_id in self.focus or test_id[:1] in self.focus
+
     def step(self, test_id: str, title: str):
+        slow = self.is_focus(test_id)
+        self.pause = self.slow if slow else self.fast
+        self.type_delay = 0.04 if slow else 0.0
         self.current = (test_id, title)
-        print(f"\n{test_id:4} {title}")
+        print(f"\n{test_id:4} {title}" + ("   [watching slowly]" if slow else ""))
         self.caption()
         self.sleep(0.6)
 
@@ -838,7 +850,7 @@ class Walkthrough:
                 print(f"  {r['status']} {r['id']:4} {r['check']}" + (f"  ({r['note']})" if r["note"] else ""))
         (self.shots / "report.json").write_text(json.dumps(self.results, indent=2), encoding="utf-8")
         print(f"Screenshots and report: {self.shots.relative_to(ROOT)}")
-        time.sleep(max(2, self.pause * 4))
+        time.sleep(3)
         self.driver.quit()
         return 1 if failed else 0
 
@@ -848,8 +860,10 @@ def main():
     parser.add_argument("--url", default="http://localhost:5173", help="frontend address")
     parser.add_argument("--api", default="http://127.0.0.1:8000", help="backend address")
     parser.add_argument("--sections", default="P,S,U,B,C,D,E,F,G,H,I,K,L")
-    parser.add_argument("--pause", type=float, default=1.0, help="seconds per pause; higher is slower")
-    parser.add_argument("--type-delay", type=float, default=0.04, help="seconds between typed chunks")
+    parser.add_argument("--focus", default="U,D9,I7,K2",
+                        help="tests or sections to run slowly (e.g. U,D9,I7 or G); 'all' or 'none'")
+    parser.add_argument("--slow", type=float, default=1.2, help="pause in seconds for the focus tests")
+    parser.add_argument("--fast", type=float, default=0.12, help="pause in seconds for everything else")
     parser.add_argument("--headlight", type=Path,
                         help="photo of a broken headlight (default: the first photo in data/test_images/own/)")
     parser.add_argument("--headless", action="store_true")
