@@ -101,7 +101,10 @@ export function HandlerClaimPage() {
   }
 
   async function saveEdit(changes: Partial<Extracted>) {
-    if (!Object.keys(changes).length) return setEditing(false);
+    if (!Object.keys(changes).length) {
+      setError("Nothing was changed, so no correction was saved.");
+      return setEditing(false);
+    }
     if (await run("edit", `${base}/decision`, { action: "edit", changes })) setEditing(false);
   }
 

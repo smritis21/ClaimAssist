@@ -9,8 +9,8 @@ class ImageChecker:
     def __init__(self, llm=None):
         self.llm = llm
 
-    def check(self, data: bytes, damage_description: str | None) -> dict:
-        return check_image(data, self.llm, damage_description)
+    def check(self, data: bytes, damage_description: str | None, claim_type: str | None = None) -> dict:
+        return check_image(data, self.llm, damage_description, claim_type)
 
 
 def get_image_checker() -> ImageChecker:

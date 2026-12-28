@@ -5,7 +5,7 @@ Start the backend (uvicorn app.main:app) and the frontend (npm run dev), then:
     python -m scripts.ui_walkthrough                          # everything, at watching speed
     python -m scripts.ui_walkthrough --pause 2                # slower
     python -m scripts.ui_walkthrough --sections C,D,E,F,G     # only some sections
-    python -m scripts.ui_walkthrough --headlight path/to/headlight.jpg
+    python -m scripts.ui_walkthrough --headlight path/to/headlight.jpg   # or put it in data/test_images/own/
 
 A caption in the corner of the browser says which test is running and what it checks.
 The real AI is used, so AI-dependent checks are "soft": a different answer is a WARN, not a FAIL.
@@ -187,12 +187,23 @@ class Walkthrough:
         except TimeoutException:
             return False
 
+    def keep_caption_clear(self, element):
+        """Move the caption to the other bottom corner if it would cover the element."""
+        self.driver.execute_script("""
+          const box = document.getElementById('walkthrough-caption'); if (!box) return;
+          const r = arguments[0].getBoundingClientRect();
+          const coversLeft = r.left < 420 && r.bottom > window.innerHeight - 200;
+          box.style.left = coversLeft ? 'auto' : '16px';
+          box.style.right = coversLeft ? '16px' : 'auto';""", element)
+
     def highlight(self, element):
         self.driver.execute_script(
             "arguments[0].scrollIntoView({block:'center',behavior:'smooth'});"
             "arguments[0].dataset.oldOutline=arguments[0].style.outline;"
             "arguments[0].style.outline='4px solid #D97F6C';arguments[0].style.outlineOffset='3px';", element)
-        self.sleep(0.7)
+        self.sleep(0.4)
+        self.keep_caption_clear(element)
+        self.sleep(0.3)
 
     def unhighlight(self, element):
         try:
@@ -229,16 +240,18 @@ class Walkthrough:
         try:
             element = self.find(css, timeout=5)
             self.driver.execute_script("arguments[0].scrollIntoView({block:'center',behavior:'smooth'});", element)
-            self.sleep(0.8)
+            self.sleep(0.6)
+            self.keep_caption_clear(element)
+            self.sleep(0.2)
         except TimeoutException:
             pass
 
-    def login(self, email: str):
+    def login(self, email: str, password: str = PASSWORD):
         self.say(f"Signing in as {email.split('@')[0]}")
         self.driver.execute_script("try{localStorage.clear()}catch(e){}")
         self.go("/login")
         self.type(self.find("input[type=email]"), email)
-        self.type(self.find("input[type=password]"), PASSWORD)
+        self.type(self.find("input[type=password]"), password)
         self.click(self.button("Sign in"))
         self.find(".topbar")
         self.caption()
@@ -321,11 +334,12 @@ class Walkthrough:
     # ---------- files ----------
     def image(self, name: str) -> Path | None:
         if name == "headlight":
-            for candidate in (self.headlight, ROOT / "data/test_images/own/headlight.jpg",
-                              ROOT / "data/test_images/own/headlight.png"):
-                if candidate and Path(candidate).exists():
-                    return Path(candidate)
-            return None
+            if self.headlight and Path(self.headlight).exists():
+                return Path(self.headlight)
+            own = ROOT / "data/test_images/own"
+            photos = sorted(p for p in own.glob("*") if p.suffix.lower() in (".jpg", ".jpeg", ".png", ".webp")) \
+                if own.exists() else []
+            return photos[0] if photos else None
         return ROOT / "data/test_images/drawn-tail-light.jpg"
 
     def fake_files(self) -> tuple[Path, Path]:
@@ -363,6 +377,7 @@ class Walkthrough:
         self.find("input[autocomplete=name]")
         self.type(self.find("input[autocomplete=name]"), "Test Walker")
         email = f"walker-{uuid.uuid4().hex[:6]}@example.com"
+        self.new_account = (email, "leiden2027")
         self.type(self.find("input[type=email]"), email)
         self.type(self.find("input[type=password]"), "onlyletters")
         submit = self.button("Create account")
@@ -388,8 +403,50 @@ class Walkthrough:
         self.click(self.button("Create account"))
         self.check(self.wait_text("already exists", 15), "Shows 'An account with this email already exists'")
 
+    def section_U(self):
+        if not getattr(self, "new_account", None):
+            return
+        email, password = self.new_account
+        self.step("U1", "The new account files its own claim")
+        self.login(email, password)
+        self.check(self.page_has("Test Walker"), "Signed in with the account created in S1")
+        claim_id = self.create_claim(TEXT["C2"])
+        self.claim_ids["U"] = claim_id
+        self.check(self.exists(".status-draft"), f"Claim {claim_id} is created")
+
+        self.step("U2", "Answer and add the real headlight photo")
+        if self.exists("#answers"):
+            self.answer(TEXT["C7"])
+        self.make_complete()
+        photo = self.image("headlight")
+        if photo is None:
+            self.say("No photo in data/test_images/own/: put your headlight photo there")
+            photo = self.image("drawn")
+        else:
+            self.say(f"Using {photo.name}")
+        self.upload(photo)
+        self.find(".photos img", timeout=120)
+        self.check(True, "The photo is attached")
+        self.click(self.button("Submit claim"))
+        self.find(".status-submitted", timeout=150)
+        self.check(True, "Submitted")
+
+        self.step("U3", "The handler sees the new customer's claim")
+        self.login(HANDLER)
+        self.open_as_handler(claim_id)
+        self.check(self.page_has("Test Walker"), "The claim shows 'from Test Walker'")
+        self.scroll_to(".photos")
+        notes = self.driver.find_elements(By.CSS_SELECTOR, ".photo-check summary")
+        if notes:
+            self.click(notes[0])
+        verdict = notes[0].text if notes else ""
+        self.check("No signs of manipulation" in verdict, "A real photo raises no concerns",
+                   soft=True, note=verdict.replace("\n", " "))
+        self.check(not self.exists(".risk"), "No flags on this claim", soft=True)
+
     def section_B(self):
         self.step("B1", "Wrong password")
+        self.driver.execute_script("try{localStorage.clear()}catch(e){}")
         self.go("/login")
         self.type(self.find("input[type=email]"), POLICYHOLDER)
         self.type(self.find("input[type=password]"), "wrong")
@@ -457,7 +514,9 @@ class Walkthrough:
         self.step("C8", "Add the headlight photo")
         photo = self.image("headlight") or self.image("drawn")
         if photo == self.image("drawn"):
-            self.say("No headlight photo found, using the drawn test image instead")
+            self.say("No photo in data/test_images/own/ (or --headlight), using the drawn test image instead")
+        else:
+            self.say(f"Using {photo.name}")
         self.upload(photo)
         self.check(self.exists(".photos img") or bool(self.find(".photos img", timeout=60)), "A thumbnail appears")
         self.check(self.page_has("4 more allowed"), "The counter says 4 more allowed")
@@ -521,7 +580,10 @@ class Walkthrough:
         self.click(self.button("Correct details"))
         severity = self.find(".field-editor").find_element(By.XPATH, ".//label[contains(., 'Severity')]//select")
         self.highlight(severity)
-        Select(severity).select_by_value("medium")
+        current = Select(severity).first_selected_option.get_attribute("value")
+        new_value = "high" if current == "medium" else "medium"
+        self.say(f"Changing severity from {current or 'not set'} to {new_value}")
+        Select(severity).select_by_value(new_value)
         self.sleep(0.5)
         self.click(self.button("Save correction"))
         self.check(self.wait_text("Corrected details", 20), "History shows 'Corrected details'")
@@ -684,8 +746,8 @@ class Walkthrough:
             self.login(HANDLER)
             self.open_as_handler(claim_id)
             self.scroll_to(".risk")
-            self.check(self.page_has("does not seem to show the damage") or self.page_has("drawing"),
-                       "A car photo on a kitchen water claim is flagged", soft=True)
+            self.check(self.page_has("doesn't seem to show the damage described"),
+                       "The flag says the photo doesn't match the claimed damage", soft=True)
         else:
             self.check(False, "Could not submit the water claim", soft=True)
 
@@ -785,10 +847,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--url", default="http://localhost:5173", help="frontend address")
     parser.add_argument("--api", default="http://127.0.0.1:8000", help="backend address")
-    parser.add_argument("--sections", default="P,S,B,C,D,E,F,G,H,I,K,L")
+    parser.add_argument("--sections", default="P,S,U,B,C,D,E,F,G,H,I,K,L")
     parser.add_argument("--pause", type=float, default=1.0, help="seconds per pause; higher is slower")
     parser.add_argument("--type-delay", type=float, default=0.04, help="seconds between typed chunks")
-    parser.add_argument("--headlight", type=Path, help="photo of a broken headlight (default data/test_images/own/)")
+    parser.add_argument("--headlight", type=Path,
+                        help="photo of a broken headlight (default: the first photo in data/test_images/own/)")
     parser.add_argument("--headless", action="store_true")
     parser.add_argument("--chromedriver", help="path to chromedriver, if Selenium can't find one")
     args = parser.parse_args()

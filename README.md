@@ -139,7 +139,7 @@ Deploying to Render, and all settings, are described in [docs/DEPLOYMENT.md](doc
 
 ```bash
 cd backend
-python -m pytest                                   # 104 tests, fake LLMs, no API calls
+python -m pytest                                   # 105 tests, fake LLMs, no API calls
 python -m scripts.evaluate_extraction              # E1, real LLM
 python -m scripts.evaluate_retrieval               # E2, no LLM
 python -m scripts.evaluate_coverage                # E3, real LLM
@@ -148,7 +148,7 @@ python -m scripts.e2e_swagger                      # Selenium walk-through of th
 python -m scripts.ui_walkthrough                   # Selenium walk-through of the whole test plan in the real app
 ```
 
-`ui_walkthrough` follows [the manual test plan](docs/MANUAL_TEST_PLAN.md) in a visible Chrome window. It shows a caption for each test and saves a screenshot of every check: 75 checks covering the home page, sign-up, roles, the full claim flow, the fraud flags, photo rules and admin.
+`ui_walkthrough` follows [the manual test plan](docs/MANUAL_TEST_PLAN.md) in a visible Chrome window. It shows a caption for each test and saves a screenshot of every check: 82 checks covering the home page, sign-up (and a claim from the new account), roles, the full claim flow, the fraud flags, photo rules and admin.
 
 ![Selenium walk-through with on-screen captions](docs/screenshots/15-walkthrough.png)
 

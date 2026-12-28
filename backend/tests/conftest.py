@@ -43,7 +43,7 @@ class FakeImageChecker:
 
     vision_answer: dict | None = None
 
-    def check(self, data, damage_description):
+    def check(self, data, damage_description, claim_type=None):
         from app.guards.image_check import combine, metadata_signals
 
         return combine(metadata_signals(data), self.vision_answer)

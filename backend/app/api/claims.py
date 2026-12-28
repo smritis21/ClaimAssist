@@ -184,7 +184,7 @@ async def upload_photos(claim_id: int, files: list[UploadFile] = File(...),
             raise HTTPException(status.HTTP_400_BAD_REQUEST, f"{upload.filename}: {error}")
         name = (upload.filename or "photo")[:200]
         # Is it a real photo? Metadata + vision model. Flags for the handler, never a rejection.
-        check = checker.check(data, claim.extracted.get("damage_description"))
+        check = checker.check(data, claim.extracted.get("damage_description"), claim.extracted.get("claim_type"))
         db.add(ClaimPhoto(claim_id=claim.id, file_path=path, original_name=name,
                           content_type=content_type, size_bytes=size, authenticity=check))
         log_event(db, claim.id, f"user:{user.id}", "photo_uploaded", {"name": name, "bytes": size})

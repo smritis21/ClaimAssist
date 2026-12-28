@@ -48,7 +48,9 @@ Classify the image as one of:
 - "unclear": you cannot tell
 Detecting AI images from pixels is unreliable: say "unclear" or use low confidence when unsure.
 
-Also say whether the image shows damage, and whether it matches the claimed damage.
+Also say whether the image shows damage, and whether it matches the claim. Say "no" for
+matches_description when the photo shows a different kind of object or damage than the claim
+(for example a car on a home water-damage claim, or a kitchen on a car claim).
 
 Return ONLY a JSON object:
 {"image_type": "...", "confidence": "low" | "medium" | "high",
@@ -110,11 +112,12 @@ def _prepare_for_vision(data: bytes, max_side: int = 1024) -> tuple[str, str]:
         return base64.b64encode(data).decode(), "image/jpeg"
 
 
-def vision_check(llm, data: bytes, damage_description: str | None) -> dict | None:
+def vision_check(llm, data: bytes, damage_description: str | None, claim_type: str | None = None) -> dict | None:
     if llm is None:
         return None
     image_b64, mime = _prepare_for_vision(data)
-    prompt = f"Claimed damage: {damage_description or 'not given'}"
+    prompt = (f"Claim type: {claim_type or 'unknown'} insurance.\n"
+              f"Claimed damage: {damage_description or 'not given'}")
     try:
         raw = llm.complete_json_with_image(IMAGE_CHECK_SYSTEM_PROMPT, prompt, image_b64, mime)
     except (LLMError, AttributeError):
@@ -159,12 +162,17 @@ def combine(metadata: dict, vision: dict | None) -> dict:
     mismatch = bool(vision and vision.get("matches_description") == "no")
     if mismatch:
         reasons.append("The photo does not seem to show the damage described")
-    flagged = verdict in ("ai_marked", "illustration", "suspected_ai", "screenshot") or mismatch
-    return {"verdict": verdict, "summary": VERDICT_TEXT[verdict], "flagged": flagged,
+    suspicious = verdict in ("ai_marked", "illustration", "suspected_ai", "screenshot")
+    flagged = suspicious or mismatch
+    summary = VERDICT_TEXT[verdict]
+    if mismatch:
+        summary = (f"{summary}, and it doesn't seem to show the damage described" if suspicious
+                   else "Doesn't seem to show the damage described")
+    return {"verdict": verdict, "summary": summary, "flagged": flagged,
             "mismatch": mismatch, "reasons": reasons, "metadata": metadata, "vision": vision}
 
 
-def check_image(data: bytes, llm=None, damage_description: str | None = None) -> dict:
+def check_image(data: bytes, llm=None, damage_description: str | None = None, claim_type: str | None = None) -> dict:
     metadata = metadata_signals(data)
-    vision = None if metadata["ai_markers"] and llm is None else vision_check(llm, data, damage_description)
+    vision = None if metadata["ai_markers"] and llm is None else vision_check(llm, data, damage_description, claim_type)
     return combine(metadata, vision)

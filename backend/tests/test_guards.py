@@ -124,6 +124,14 @@ def test_photo_that_does_not_match_the_description_is_flagged():
               "matches_description": "no"}
     result = combine(metadata_signals(b""), vision)
     assert result["flagged"] and result["mismatch"]
+    assert result["summary"] == "Doesn't seem to show the damage described"
+
+
+def test_drawing_that_also_does_not_match_says_both():
+    vision = {"image_type": "illustration", "confidence": "high", "reasons": [], "shows_damage": "yes",
+              "matches_description": "no"}
+    summary = combine(metadata_signals(b""), vision)["summary"]
+    assert "drawing" in summary and "doesn't seem to show the damage described" in summary
 
 
 # ---------- through the API ----------
