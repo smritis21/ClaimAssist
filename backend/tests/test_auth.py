@@ -1,0 +1,57 @@
+from fastapi.testclient import TestClient
+
+from app.config import settings
+from app.main import app
+from app.models import User, UserRole
+from app.security import hash_password
+from tests.conftest import auth_headers
+
+
+def test_login_returns_token_and_role(db):
+    with TestClient(app) as client:
+        r = client.post("/auth/login", data={"username": "handler@claimassist.test",
+                                             "password": settings.demo_password})
+        assert r.status_code == 200
+        assert r.json()["role"] == "handler"
+
+
+def test_wrong_password_is_rejected(db):
+    with TestClient(app) as client:
+        r = client.post("/auth/login", data={"username": "handler@claimassist.test",
+                                             "password": "wrong"})
+        assert r.status_code == 401
+
+
+def test_me_shows_signed_in_user(db):
+    with TestClient(app) as client:
+        r = client.get("/auth/me", headers=auth_headers(client, "admin@claimassist.test"))
+        assert r.json()["role"] == "admin"
+
+
+def test_claims_require_sign_in(db):
+    with TestClient(app) as client:
+        assert client.get("/claims").status_code == 401
+        r = client.get("/claims", headers={"Authorization": "Bearer not-a-real-token"})
+        assert r.status_code == 401
+
+
+def test_handler_cannot_use_policyholder_endpoints(db):
+    with TestClient(app) as client:
+        headers = auth_headers(client, "handler@claimassist.test")
+        r = client.post("/claims", json={"text": "Someone hit my car yesterday."}, headers=headers)
+        assert r.status_code == 403
+
+
+def test_policyholders_only_see_their_own_claims(db):
+    from app.models import Claim
+
+    other = User(name="Other", email="other@claimassist.test", role=UserRole.POLICYHOLDER,
+                 password_hash=hash_password(settings.demo_password))
+    db.add(other)
+    db.flush()
+    db.add(Claim(user_id=other.id, original_text="Someone else's claim", extracted={}))
+    db.commit()
+    with TestClient(app) as client:
+        headers = auth_headers(client, "policyholder@claimassist.test")
+        assert client.get("/claims", headers=headers).json() == []
+        assert client.get("/claims/1", headers=headers).status_code == 404

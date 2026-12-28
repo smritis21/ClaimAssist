@@ -7,6 +7,7 @@ from app.llm.client import LLMError
 from app.main import app
 from app.models import AuditLog
 from app.services.extraction import ExtractionService
+from tests.conftest import auth_headers
 
 COMPLETE = {
     "claim_type": "motor", "incident_date": "2026-12-20", "location": "Leiden",
@@ -42,6 +43,7 @@ def client(db):
     app.dependency_overrides[get_extraction_service] = lambda: ExtractionService(fake)
     with TestClient(app) as c:
         c.fake = fake
+        c.headers.update(auth_headers(c, "policyholder@claimassist.test"))
         yield c
     app.dependency_overrides.clear()
 

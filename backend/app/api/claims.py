@@ -3,7 +3,7 @@ from pydantic import ValidationError
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.api.deps import get_current_user, get_extraction_service
+from app.api.deps import get_extraction_service, require_policyholder
 from app.db import get_db
 from app.models import Claim, ClaimStatus, User
 from app.schemas.api import AnswersIn, ClaimOut, ClaimUpdate
@@ -41,7 +41,7 @@ def _apply_extraction(db: Session, claim: Claim, extracted: ExtractedClaim,
 
 @router.post("", response_model=ClaimOut, status_code=status.HTTP_201_CREATED)
 def create_claim(body: ClaimDescription, db: Session = Depends(get_db),
-                 user: User = Depends(get_current_user),
+                 user: User = Depends(require_policyholder),
                  service: ExtractionService = Depends(get_extraction_service)):
     """US-01: the policyholder describes what happened in their own words."""
     try:
@@ -60,7 +60,7 @@ def create_claim(body: ClaimDescription, db: Session = Depends(get_db),
 
 @router.post("/{claim_id}/answers", response_model=ClaimOut)
 def answer_questions(claim_id: int, body: AnswersIn, db: Session = Depends(get_db),
-                     user: User = Depends(get_current_user),
+                     user: User = Depends(require_policyholder),
                      service: ExtractionService = Depends(get_extraction_service)):
     """US-02: the policyholder answers the follow-up questions."""
     claim = _get_own_claim(db, claim_id, user)
@@ -80,7 +80,7 @@ def answer_questions(claim_id: int, body: AnswersIn, db: Session = Depends(get_d
 
 @router.put("/{claim_id}", response_model=ClaimOut)
 def edit_claim(claim_id: int, body: ClaimUpdate, db: Session = Depends(get_db),
-               user: User = Depends(get_current_user),
+               user: User = Depends(require_policyholder),
                service: ExtractionService = Depends(get_extraction_service)):
     """US-04: the policyholder corrects fields before submitting."""
     claim = _get_own_claim(db, claim_id, user)
@@ -100,7 +100,7 @@ def edit_claim(claim_id: int, body: ClaimUpdate, db: Session = Depends(get_db),
 
 @router.post("/{claim_id}/submit", response_model=ClaimOut)
 def submit_claim(claim_id: int, db: Session = Depends(get_db),
-                 user: User = Depends(get_current_user)):
+                 user: User = Depends(require_policyholder)):
     """US-04: submit a complete claim. Incomplete claims cannot be submitted (US-02)."""
     claim = _get_own_claim(db, claim_id, user)
     _require_editable(claim)
@@ -116,7 +116,7 @@ def submit_claim(claim_id: int, db: Session = Depends(get_db),
 
 
 @router.get("", response_model=list[ClaimOut])
-def list_my_claims(db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+def list_my_claims(db: Session = Depends(get_db), user: User = Depends(require_policyholder)):
     """US-05: the policyholder sees their own claims, newest first."""
     claims = db.scalars(
         select(Claim).where(Claim.user_id == user.id).order_by(Claim.created_at.desc(), Claim.id.desc())
@@ -126,6 +126,6 @@ def list_my_claims(db: Session = Depends(get_db), user: User = Depends(get_curre
 
 @router.get("/{claim_id}", response_model=ClaimOut)
 def get_claim(claim_id: int, db: Session = Depends(get_db),
-              user: User = Depends(get_current_user)):
+              user: User = Depends(require_policyholder)):
     """US-05: details and status of one of the policyholder's claims."""
     return ClaimOut.from_claim(_get_own_claim(db, claim_id, user))

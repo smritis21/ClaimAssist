@@ -4,6 +4,7 @@ import os
 os.environ.setdefault("GROQ_API_KEY", "test-key")
 os.environ.setdefault("LLM_MODEL", "test-model")
 os.environ["DATABASE_URL"] = "sqlite://"  # in-memory database
+os.environ["BCRYPT_ROUNDS"] = "4"  # fast password hashing in tests
 
 import pytest  # noqa: E402
 
@@ -21,3 +22,12 @@ def db():
     ensure_demo_users(session)
     yield session
     session.close()
+
+
+def auth_headers(client, email: str) -> dict:
+    """Sign in as a demo user and return the Authorization header."""
+    from app.config import settings
+
+    response = client.post("/auth/login", data={"username": email, "password": settings.demo_password})
+    assert response.status_code == 200, response.text
+    return {"Authorization": f"Bearer {response.json()['access_token']}"}

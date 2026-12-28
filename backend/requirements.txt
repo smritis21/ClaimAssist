@@ -6,3 +6,6 @@ pytest
 groq
 sqlalchemy
 httpx
+pyjwt
+bcrypt
+python-multipart
