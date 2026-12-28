@@ -233,3 +233,7 @@ backend/uploads/
 frontend/node_modules/
 frontend/dist/
 frontend/*.tsbuildinfo
+
+# Your own test photos (not committed)
+data/test_images/own/
+data/results/ui-walkthrough/
