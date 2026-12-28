@@ -13,10 +13,6 @@ AI-assisted insurance claims intake. A policyholder describes the damage in thei
 
 **AI assists, humans decide.** The AI never approves or rejects a claim, every AI step is logged, and every policy reference the AI gives is checked against the real policy text before a handler sees it.
 
-![Home page: a Leiden canal street at dusk with a parallax effect](docs/screenshots/00-home.png)
-
-![Claims handler view: flags, AI summary, policy check with quoted clauses](docs/screenshots/08-handler-claim.png)
-
 ## What it does
 
 | Who | What they can do | User stories |
@@ -34,34 +30,15 @@ AI-assisted insurance claims intake. A policyholder describes the damage in thei
 | Admin | Add or replace policy documents. They are split into clauses and indexed for search. | US-10 |
 | | Read the append-only audit log of every AI step and human decision. | US-11 |
 
-<table>
-<tr>
-<td><img src="docs/screenshots/05-claim-complete.png" alt="Policyholder checks what the AI understood before submitting"></td>
-<td><img src="docs/screenshots/07-handler-queue.png" alt="Claims queue with AI summaries and policy check results"></td>
-</tr>
-<tr>
-<td><img src="docs/screenshots/01-login.png" alt="Sign-in page with the street scene"></td>
-<td><img src="docs/screenshots/11-admin-audit.png" alt="Admin audit log, AI steps marked"></td>
-</tr>
-</table>
-
 In the interface, everything the AI wrote sits in a dashed violet frame marked **AI**. The customer's own words and the policy's words are set in a serif typeface. Users can always tell who said what.
 
 ## How it works
 
-The architecture is documented with the [C4 model](https://c4model.com) at three levels.
+The architecture is documented with the [C4 model](https://c4model.com), drawn in Miro.
 
-**Level 1, system context:** who uses ClaimAssist, and what it depends on.
+![C4 level 1: system context](docs/diagrams/c4-context.png)
 
-![C4 level 1: system context](docs/diagrams/c4-1-context.png)
-
-**Level 2, containers:** the main building blocks and their technologies.
-
-![C4 level 2: containers](docs/diagrams/c4-2-containers.png)
-
-**Level 3, components of the API backend:** where the AI logic and the safeguards live.
-
-![C4 level 3: components of the API backend](docs/diagrams/c4-3-components.png)
+![C4 level 2: containers](docs/diagrams/c4-containers.png)
 
 **Claim intake.** The LLM returns JSON at temperature 0. Pydantic validates it, for example rejecting dates in the future. If validation fails, the model gets one retry with the error message. Code, not the model, decides which fields are missing. The model only phrases the follow-up questions, and fixed fallback questions are used if it fails.
 
@@ -84,8 +61,6 @@ A hit doesn't block the customer, who may be innocent. It flags the claim for th
 - **A vision model** (`qwen/qwen3.8-27b` on Groq). It classifies the picture as a camera photo, a drawing/animation/3D render, a photorealistic AI image or a screenshot, and checks whether it shows the damage described.
 
 Metadata can be stripped (messaging apps remove it) and pixel-based AI detection is unreliable, so the handler gets a flag with reasons, never an automatic rejection. The policyholder doesn't see the flag.
-
-![Handler sees flags for a prompt-injection attempt and a drawn photo](docs/screenshots/14-handler-flags.png)
 
 **Demo mode.** Groq's free tier allows about 100 requests a day per model. With `DEMO_FALLBACK=true`, a busy or missing AI doesn't break the site: claims are read by simple rules (`app/services/rules.py`) and labelled *Demo mode*, and every other AI step falls back to its non-AI version.
 
@@ -163,8 +138,6 @@ python -m scripts.ui_walkthrough                   # Selenium walk-through of th
 ```
 
 `ui_walkthrough` follows [the manual test plan](docs/MANUAL_TEST_PLAN.md) in a visible Chrome window. It shows a caption for each test and saves a screenshot of every check: 82 checks covering the home page, sign-up (and a claim from the new account), roles, the full claim flow, the fraud flags, photo rules and admin.
-
-![Selenium walk-through with on-screen captions](docs/screenshots/15-walkthrough.png)
 
 CI runs on every push:
 - the backend tests on SQLite and on PostgreSQL + pgvector
