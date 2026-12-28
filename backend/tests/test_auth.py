@@ -55,3 +55,10 @@ def test_policyholders_only_see_their_own_claims(db):
         headers = auth_headers(client, "policyholder@claimassist.test")
         assert client.get("/claims", headers=headers).json() == []
         assert client.get("/claims/1", headers=headers).status_code == 404
+
+
+def test_database_url_from_a_hosting_provider_gets_the_driver_name():
+    from app.db import _make_engine
+
+    engine = _make_engine("postgres://user:pw@db.example.com:5432/claims")
+    assert engine.url.drivername == "postgresql+psycopg"

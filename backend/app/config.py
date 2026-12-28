@@ -24,6 +24,9 @@ class Settings(BaseSettings):
     policies_dir: Path = Path(__file__).resolve().parents[2] / "data" / "policies"
     auto_index_policies: bool = True  # index data/policies on startup if nothing is indexed yet
 
+    # Comma-separated frontend origins allowed to call the API from another domain (deployment).
+    cors_origins: str = ""
+
     # Photos (Step 13)
     upload_dir: Path = Path(__file__).resolve().parents[1] / "uploads"
     max_photo_bytes: int = 5 * 1024 * 1024

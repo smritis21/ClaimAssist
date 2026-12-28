@@ -12,6 +12,10 @@ def utcnow() -> datetime:
 
 
 def _make_engine(url: str):
+    # Hosted databases give "postgres://..." URLs; SQLAlchemy needs the driver name.
+    for prefix in ("postgres://", "postgresql://"):
+        if url.startswith(prefix):
+            url = "postgresql+psycopg://" + url[len(prefix):]
     if url == "sqlite://":  # in-memory database, used by the tests
         return create_engine(url, connect_args={"check_same_thread": False}, poolclass=StaticPool)
     if url.startswith("sqlite"):
