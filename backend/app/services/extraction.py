@@ -2,7 +2,7 @@ from datetime import date
 
 from pydantic import ValidationError
 
-from app.llm.client import LLMClient, LLMError
+from app.llm.client import LLMClient, LLMError, RateLimited
 from app.schemas.claim import ExtractedClaim
 from app.config import settings
 from app.guards.injection import check_text, wrap_untrusted
@@ -27,6 +27,10 @@ FALLBACK_QUESTIONS = {
 class ExtractionError(Exception):
     """Raised when the claim could not be extracted."""
 
+    def __init__(self, message: str, busy: bool = False):
+        super().__init__(message)
+        self.busy = busy  # the AI provider's rate limit, not a problem with the text
+
 
 class ExtractionService:
     def __init__(self, llm: LLMClient):
@@ -49,7 +53,7 @@ class ExtractionService:
                     "Return corrected JSON."
                 )
             except LLMError as error:
-                raise ExtractionError(str(error))
+                raise ExtractionError(str(error), busy=isinstance(error, RateLimited))
 
     def update_with_answers(self, original_text: str, answers: str) -> ExtractedClaim:
         """Re-extract using the original story plus the customer's answers."""

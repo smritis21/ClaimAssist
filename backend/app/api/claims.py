@@ -79,6 +79,9 @@ def create_claim(body: ClaimDescription, db: Session = Depends(get_db),
         extracted = service.extract_claim(body.text)
     except ExtractionError as error:
         logger.warning("Reading a new claim description failed: %s", error)
+        if error.busy:
+            raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE,
+                                f"The AI is busy right now. {error} Your text wasn't saved, so copy it first.")
         raise HTTPException(status.HTTP_502_BAD_GATEWAY,
                             "The AI could not process your description. Please try again.")
     claim = Claim(user_id=user.id, original_text=body.text)

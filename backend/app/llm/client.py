@@ -10,6 +10,8 @@ from app.config import settings
 logger = logging.getLogger(__name__)
 
 MAX_RATE_LIMIT_WAITS = 5
+MAX_SINGLE_WAIT = 45     # seconds; a longer wait (e.g. a daily limit) fails at once
+MAX_TOTAL_WAIT = 90      # seconds of waiting per call, at most
 
 
 class LLMError(Exception):
@@ -17,9 +19,32 @@ class LLMError(Exception):
 
 
 def _seconds_to_wait(error: Exception, default: float = 7.0) -> float:
-    """Read 'Please try again in 6s' from the provider's message, if present."""
-    match = re.search(r"try again in ([\d.]+)s", str(error))
-    return float(match.group(1)) + 1 if match else default
+    """Read 'Please try again in 6s' or '4m19.2s' or '1h2m' from the provider's message, if present."""
+    match = re.search(r"try again in ((?:[\d.]+h)?(?:[\d.]+m(?!s))?(?:[\d.]+s)?)", str(error))
+    if not match or not match.group(1):
+        return default
+    seconds = 0.0
+    for value, unit in re.findall(r"([\d.]+)([hms])", match.group(1)):
+        seconds += float(value) * {"h": 3600, "m": 60, "s": 1}[unit]
+    return seconds + 1
+
+
+def _limit_kind(error: Exception) -> str:
+    """Which limit was hit: requests per minute, tokens per minute, or a daily limit."""
+    match = re.search(r"\((RPM|TPM|RPD|TPD)\)", str(error))
+    return match.group(1) if match else "unknown"
+
+
+class RateLimited(LLMError):
+    """The provider's limit is reached for longer than is worth waiting."""
+
+
+def _human(seconds: float) -> str:
+    if seconds >= 3600:
+        return f"about {seconds / 3600:.0f} hour(s)"
+    if seconds >= 90:
+        return f"about {seconds / 60:.0f} minutes"
+    return f"{seconds:.0f} seconds"
 
 
 class LLMClient:
@@ -54,6 +79,7 @@ class LLMClient:
         last_error = None
         attempt = 0
         rate_limit_waits = 0
+        waited = 0.0
         while attempt <= settings.llm_max_retries:
             try:
                 response = self._client.chat.completions.create(
@@ -67,11 +93,16 @@ class LLMClient:
                 # Not the model's fault: wait and try again, without using up an attempt.
                 last_error = error
                 rate_limit_waits += 1
-                if rate_limit_waits > MAX_RATE_LIMIT_WAITS:
-                    break
                 wait = _seconds_to_wait(error)
-                logger.warning("Rate limit reached, waiting %.0fs", wait)
+                kind = _limit_kind(error)
+                if wait > MAX_SINGLE_WAIT or waited + wait > MAX_TOTAL_WAIT or rate_limit_waits > MAX_RATE_LIMIT_WAITS:
+                    logger.warning("Rate limit (%s) on %s: try again in %.0fs. Giving up instead of waiting.",
+                                   kind, model, wait)
+                    raise RateLimited(f"The AI provider's limit is reached ({kind}). Try again in "
+                                      f"{_human(wait)}.") from error
+                logger.warning("Rate limit (%s) on %s, waiting %.0fs", kind, model, wait)
                 self._sleep(wait)
+                waited += wait
                 continue
             except json.JSONDecodeError as error:
                 last_error = error

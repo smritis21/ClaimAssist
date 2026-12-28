@@ -82,6 +82,10 @@ box.innerHTML = arguments[0];
 """
 
 
+class AIBusy(Exception):
+    """The backend says the AI provider's rate limit is reached: stop instead of failing every test."""
+
+
 class Walkthrough:
     def __init__(self, args):
         self.url = args.url.rstrip("/")
@@ -331,7 +335,16 @@ class Walkthrough:
         self.go("/claims/new")
         self.type(self.find("#story"), text)
         self.click(self.button("Continue"))
-        WebDriverWait(self.driver, 150).until(lambda d: re.search(r"/claims/\d+$", d.current_url))
+
+        def done(d):
+            if re.search(r"/claims/\d+$", d.current_url):
+                return True
+            errors = [e.text for e in d.find_elements(By.CSS_SELECTOR, ".error") if e.is_displayed()]
+            if errors:
+                raise AIBusy(errors[0]) if "busy" in errors[0].lower() else RuntimeError(errors[0])
+            return False
+
+        WebDriverWait(self.driver, 150).until(done)
         self.find("h1")
         return self.driver.current_url.rstrip("/").split("/")[-1]
 
@@ -852,6 +865,11 @@ class Walkthrough:
                 continue
             try:
                 method()
+            except AIBusy as error:
+                print(f"\nStopping: {error}")
+                self.current = ("Stopped", "The AI provider's limit is reached")
+                self.check(False, "AI is busy (rate limit)", note=str(error)[:160])
+                break
             except Exception as error:  # keep going with the next section
                 self.check(False, f"Section {name} stopped: {type(error).__name__}", note=str(error).splitlines()[0][:120]
                            if str(error) else "")
