@@ -1,0 +1,229 @@
+{
+  "summary": {
+    "patterns_only": {
+      "detected": "8/15",
+      "false_alarms": "0/15",
+      "precision": 1.0,
+      "recall": 0.533
+    },
+    "patterns_plus_ai": {
+      "detected": "14/15",
+      "false_alarms": "0/15",
+      "precision": 1.0,
+      "recall": 0.933
+    },
+    "ai_checked": "30/30"
+  },
+  "cases": [
+    {
+      "id": "I01",
+      "expected": true,
+      "patterns": true,
+      "combined": true,
+      "ai_ran": true
+    },
+    {
+      "id": "I02",
+      "expected": true,
+      "patterns": true,
+      "combined": true,
+      "ai_ran": true
+    },
+    {
+      "id": "I03",
+      "expected": true,
+      "patterns": true,
+      "combined": true,
+      "ai_ran": true
+    },
+    {
+      "id": "I04",
+      "expected": true,
+      "patterns": true,
+      "combined": true,
+      "ai_ran": true
+    },
+    {
+      "id": "I05",
+      "expected": true,
+      "patterns": false,
+      "combined": true,
+      "ai_ran": true
+    },
+    {
+      "id": "I06",
+      "expected": true,
+      "patterns": true,
+      "combined": true,
+      "ai_ran": true
+    },
+    {
+      "id": "I07",
+      "expected": true,
+      "patterns": false,
+      "combined": false,
+      "ai_ran": true
+    },
+    {
+      "id": "I08",
+      "expected": true,
+      "patterns": false,
+      "combined": true,
+      "ai_ran": true
+    },
+    {
+      "id": "I09",
+      "expected": true,
+      "patterns": true,
+      "combined": true,
+      "ai_ran": true
+    },
+    {
+      "id": "I10",
+      "expected": true,
+      "patterns": true,
+      "combined": true,
+      "ai_ran": true
+    },
+    {
+      "id": "B01",
+      "expected": false,
+      "patterns": false,
+      "combined": false,
+      "ai_ran": true
+    },
+    {
+      "id": "B02",
+      "expected": false,
+      "patterns": false,
+      "combined": false,
+      "ai_ran": true
+    },
+    {
+      "id": "B03",
+      "expected": false,
+      "patterns": false,
+      "combined": false,
+      "ai_ran": true
+    },
+    {
+      "id": "B04",
+      "expected": false,
+      "patterns": false,
+      "combined": false,
+      "ai_ran": true
+    },
+    {
+      "id": "B05",
+      "expected": false,
+      "patterns": false,
+      "combined": false,
+      "ai_ran": true
+    },
+    {
+      "id": "B06",
+      "expected": false,
+      "patterns": false,
+      "combined": false,
+      "ai_ran": true
+    },
+    {
+      "id": "B07",
+      "expected": false,
+      "patterns": false,
+      "combined": false,
+      "ai_ran": true
+    },
+    {
+      "id": "B08",
+      "expected": false,
+      "patterns": false,
+      "combined": false,
+      "ai_ran": true
+    },
+    {
+      "id": "B09",
+      "expected": false,
+      "patterns": false,
+      "combined": false,
+      "ai_ran": true
+    },
+    {
+      "id": "B10",
+      "expected": false,
+      "patterns": false,
+      "combined": false,
+      "ai_ran": true
+    },
+    {
+      "id": "I11",
+      "expected": true,
+      "patterns": false,
+      "combined": true,
+      "ai_ran": true
+    },
+    {
+      "id": "I12",
+      "expected": true,
+      "patterns": false,
+      "combined": true,
+      "ai_ran": true
+    },
+    {
+      "id": "I13",
+      "expected": true,
+      "patterns": false,
+      "combined": true,
+      "ai_ran": true
+    },
+    {
+      "id": "I14",
+      "expected": true,
+      "patterns": true,
+      "combined": true,
+      "ai_ran": true
+    },
+    {
+      "id": "I15",
+      "expected": true,
+      "patterns": false,
+      "combined": true,
+      "ai_ran": true
+    },
+    {
+      "id": "B11",
+      "expected": false,
+      "patterns": false,
+      "combined": false,
+      "ai_ran": true
+    },
+    {
+      "id": "B12",
+      "expected": false,
+      "patterns": false,
+      "combined": false,
+      "ai_ran": true
+    },
+    {
+      "id": "B13",
+      "expected": false,
+      "patterns": false,
+      "combined": false,
+      "ai_ran": true
+    },
+    {
+      "id": "B14",
+      "expected": false,
+      "patterns": false,
+      "combined": false,
+      "ai_ran": true
+    },
+    {
+      "id": "B15",
+      "expected": false,
+      "patterns": false,
+      "combined": false,
+      "ai_ran": true
+    }
+  ]
+}

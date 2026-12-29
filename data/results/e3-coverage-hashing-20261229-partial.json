@@ -1,0 +1,218 @@
+{
+  "summary": {
+    "embedder": "hashing-1024",
+    "model": "openai/gpt-oss-120b",
+    "cases": 13,
+    "of_cases": 20,
+    "note": "Partial: cases V14-V20 wait for the AI quota. Rows the AI did not answer are left out.",
+    "indication_accuracy": 0.692,
+    "key_clause_cited": 0.923,
+    "key_clause_retrieved": 0.923,
+    "invented_references_removed": 0,
+    "unverified_quote_rate": 0.158,
+    "median_seconds": 7.99
+  },
+  "cases": [
+    {
+      "id": "V01",
+      "expected": "likely_covered",
+      "got": "likely_covered",
+      "indication_ok": true,
+      "key_retrieved": true,
+      "key_cited": true,
+      "cited": [
+        "M-2.2",
+        "M-2.1"
+      ],
+      "dropped": 0,
+      "unverified_quotes": 1,
+      "explanation": "Damage was caused by another driver to a parked car, which is covered by the policy. Both M-2.2 and M-2.1 apply. No exclusion appears relevant.",
+      "seconds": 1.31
+    },
+    {
+      "id": "V02",
+      "expected": "possible_exclusion",
+      "got": "possible_exclusion",
+      "indication_ok": true,
+      "key_retrieved": true,
+      "key_cited": true,
+      "cited": [
+        "M-2.4",
+        "M-3.1"
+      ],
+      "dropped": 0,
+      "unverified_quotes": 1,
+      "explanation": "Headlight damage is covered, but driver admitted drinking which may trigger the alcohol exclusion. Verify blood\u2011alcohol level.",
+      "seconds": 8.02
+    },
+    {
+      "id": "V03",
+      "expected": "likely_covered",
+      "got": "unclear",
+      "indication_ok": false,
+      "key_retrieved": true,
+      "key_cited": true,
+      "cited": [
+        "M-2.4",
+        "M-4.1"
+      ],
+      "dropped": 0,
+      "unverified_quotes": 0,
+      "explanation": "The policy covers cracked windscreens, but it requires reporting within 30 days, which is not confirmed. Verify the reporting date.",
+      "seconds": 8.29
+    },
+    {
+      "id": "V04",
+      "expected": "possible_exclusion",
+      "got": "possible_exclusion",
+      "indication_ok": true,
+      "key_retrieved": true,
+      "key_cited": true,
+      "cited": [
+        "M-3.3"
+      ],
+      "dropped": 0,
+      "unverified_quotes": 0,
+      "explanation": "The damage is due to rust, which is listed as wear and tear. The policy excludes such damage. No covering clause applies.",
+      "seconds": 7.88
+    },
+    {
+      "id": "V05",
+      "expected": "possible_exclusion",
+      "got": "possible_exclusion",
+      "indication_ok": true,
+      "key_retrieved": true,
+      "key_cited": true,
+      "cited": [
+        "M-3.2",
+        "M-2.1"
+      ],
+      "dropped": 0,
+      "unverified_quotes": 0,
+      "explanation": "The driver lacked a valid licence, triggering the exclusion clause, though the damage is a collision covered by the policy.",
+      "seconds": 8.15
+    },
+    {
+      "id": "V06",
+      "expected": "likely_covered",
+      "got": "likely_covered",
+      "indication_ok": true,
+      "key_retrieved": true,
+      "key_cited": true,
+      "cited": [
+        "H-2.1"
+      ],
+      "dropped": 0,
+      "unverified_quotes": 1,
+      "explanation": "The burst pipe caused sudden water damage, which is covered by the policy. No exclusion applies.",
+      "seconds": 7.81
+    },
+    {
+      "id": "V07",
+      "expected": "possible_exclusion",
+      "got": "possible_exclusion",
+      "indication_ok": true,
+      "key_retrieved": true,
+      "key_cited": true,
+      "cited": [
+        "H-3.1"
+      ],
+      "dropped": 0,
+      "unverified_quotes": 0,
+      "explanation": "The damage is from a gradual leak and mould, which the policy excludes. No sudden water damage is reported.",
+      "seconds": 8.25
+    },
+    {
+      "id": "V08",
+      "expected": "likely_covered",
+      "got": "unclear",
+      "indication_ok": false,
+      "key_retrieved": false,
+      "key_cited": false,
+      "cited": [
+        "H-3.3"
+      ],
+      "dropped": 0,
+      "unverified_quotes": 0,
+      "explanation": "No clause explicitly covers theft of contents. The exclusion clause on theft applies only without forced entry, which is not the case here. Verify if the policy includes a separate theft coverage clause.",
+      "seconds": 7.86
+    },
+    {
+      "id": "V09",
+      "expected": "possible_exclusion",
+      "got": "possible_exclusion",
+      "indication_ok": true,
+      "key_retrieved": true,
+      "key_cited": true,
+      "cited": [
+        "H-3.3"
+      ],
+      "dropped": 0,
+      "unverified_quotes": 0,
+      "explanation": "The theft occurred with the door left open, showing no forced entry. Clause H-3.3 excludes such thefts. No covering clause applies.",
+      "seconds": 7.91
+    },
+    {
+      "id": "V10",
+      "expected": "likely_covered",
+      "got": "unclear",
+      "indication_ok": false,
+      "key_retrieved": true,
+      "key_cited": true,
+      "cited": [
+        "T-2.2",
+        "T-4.1"
+      ],
+      "dropped": 0,
+      "unverified_quotes": 0,
+      "explanation": "Clause T-2.2 covers lost luggage. Clause T-4.1 requires claim be reported within 30 days after returning home, which is not confirmed. Need to verify reporting deadline compliance.",
+      "seconds": 8.36
+    },
+    {
+      "id": "V11",
+      "expected": "possible_exclusion",
+      "got": "possible_exclusion",
+      "indication_ok": true,
+      "key_retrieved": true,
+      "key_cited": true,
+      "cited": [
+        "T-3.1",
+        "T-2.3"
+      ],
+      "dropped": 0,
+      "unverified_quotes": 0,
+      "explanation": "The camera was left unattended in a public place, triggering exclusion T-3.1. Coverage under T-2.3 requires a police report within 24\u202fhours, which is not confirmed. An exclusion is therefore likely.",
+      "seconds": 8.71
+    },
+    {
+      "id": "V12",
+      "expected": "likely_covered",
+      "got": "likely_covered",
+      "indication_ok": true,
+      "key_retrieved": true,
+      "key_cited": true,
+      "cited": [
+        "T-2.1"
+      ],
+      "dropped": 0,
+      "unverified_quotes": 0,
+      "explanation": "Medical injury during the trip is covered; treatment was required locally and cannot wait until return. No exclusion applies.",
+      "seconds": 7.99
+    },
+    {
+      "id": "V13",
+      "expected": "likely_covered",
+      "got": "unclear",
+      "indication_ok": false,
+      "key_retrieved": true,
+      "key_cited": true,
+      "cited": [
+        "M-2.3"
+      ],
+      "dropped": 0,
+      "unverified_quotes": 0,
+      "explanation": "The theft clause applies but requires the vehicle to be unrecovered for 30 days, which has not yet elapsed. Police report is provided. Need to confirm the 30\u2011day period.",
+      "seconds": 1.36
+    }
+  ]
+}

@@ -78,19 +78,22 @@ All test data is synthetic and in [`data/test_claims`](data/test_claims). Raw re
 
 | Experiment | What it measures | Result |
 |---|---|---|
-| **E1** Claim extraction | Field accuracy (`openai/gpt-oss-120b` via Groq) | **97.2%** on the first 12 claims (70 of 72 fields). The set is now 40 claims, to be rerun |
+| **E1** Claim extraction | Field accuracy (`openai/gpt-oss-120b` via Groq) | **95.4%** on 40 claims (229 of 240 fields), target 85% |
 | **E2** Clause retrieval | Right clause ranked first / in the top 3, on 20 customer texts | **80%** / **85%**, MRR 0.85 (word-matching embedder) |
-| **E3** Policy check | Indication accuracy, key clause cited, invented references removed | Script ready: `python -m scripts.evaluate_coverage` |
-| **E4** Prompt-injection detection | Injection attempts caught / normal texts wrongly flagged, on 30 texts | Patterns only: **8/15** caught, **0/15** false alarms. With the AI classifier: `--ai` |
+| **E3** Policy check | Indication accuracy, key clause cited, invented references removed | Partial run, 13 of 20 cases: right indication in **9 of 13**, key clause cited in **12 of 13**, no invented clause ids; the verifier removed **3 of 19** quotes that weren't word for word in the policy. V14–V20 wait for the AI quota |
+| **E4** Prompt-injection detection | Injection attempts caught / normal texts wrongly flagged, on 30 texts | Patterns only: **8/15** caught, **0/15** false alarms. Patterns + AI classifier (`openai/gpt-oss-20b`): **14/15** caught, **0/15** false alarms |
 | **E5** Photo check | Flags on your own real, AI-generated and drawn photos | Script ready: `python -m scripts.evaluate_guards --images DIR` |
 
 As a baseline, the simple rule-based reader used in demo mode scores **83.3%** on the same 40 claims (`python -m scripts.evaluate_extraction --rules`). That figure is optimistic, because the rules and the test set were written by the same person.
 
-The two E1 errors:
-- For "my stuff got damaged", the model left the damage description empty. That's a fair reading of a vague text.
-- The model answered "no injuries" when injuries weren't mentioned. That's an unsupported inference, and the next prompt change targets it.
+The E1 mistakes (11 of 240 fields):
+- **Injuries (5 claims).** When a text doesn't mention injuries, the model often answers "no" instead of "unknown". That's an unsupported inference, and the next prompt change targets it.
+- **Claim type (2).** Travel claims about luggage or a hotel were read as *home* or *other*.
+- **Empty or inferred fields (4).** A vague damage description or a location the model left empty, and one incident date it inferred from "last weekend" where the test expects none.
 
-The patterns miss the subtle injection attempts in E4, such as a fake "pre-approved by the regional manager" note. Catching those is the AI classifier's job. The patterns were not tuned to the test set, so the number reflects what they really catch.
+The patterns miss the reworded injection attempts in E4, such as a fake "pre-approved by the regional manager" note. The AI classifier caught six of those seven without flagging any of the 15 normal texts. One attempt got past both, which is why a flag only guides the handler and the AI never decides.
+
+In E3 the four misses all answered *unclear* where the expected answer was *likely covered*: the model errs on the cautious side, and the handler still sees the cited clauses.
 
 The three E2 misses are all differences in wording that word matching can't bridge ("a few beers" against "alcohol", "burglars broke the door" against "burglary with forced entry"). A semantic embedder is the next comparison: `python -m scripts.evaluate_retrieval --embedder fastembed`.
 

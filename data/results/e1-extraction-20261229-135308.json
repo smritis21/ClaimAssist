@@ -1,0 +1,90 @@
+{
+  "total": 40,
+  "evaluated": 40,
+  "overall_accuracy": 0.9541666666666667,
+  "per_field": {
+    "claim_type": 0.95,
+    "incident_date": 0.975,
+    "location": 0.975,
+    "damage_description": 0.95,
+    "third_party_involved": 1.0,
+    "injuries": 0.875
+  },
+  "errors": [
+    {
+      "id": "C04",
+      "field": "damage_description",
+      "expected": [
+        "damaged"
+      ],
+      "predicted": null
+    },
+    {
+      "id": "C08",
+      "field": "injuries",
+      "expected": "unknown",
+      "predicted": "no"
+    },
+    {
+      "id": "C19",
+      "field": "location",
+      "expected": [
+        "thailand"
+      ],
+      "predicted": null
+    },
+    {
+      "id": "C19",
+      "field": "injuries",
+      "expected": "unknown",
+      "predicted": "yes"
+    },
+    {
+      "id": "C20",
+      "field": "injuries",
+      "expected": "unknown",
+      "predicted": "no"
+    },
+    {
+      "id": "C27",
+      "field": "incident_date",
+      "expected": null,
+      "predicted": "2026-12-20"
+    },
+    {
+      "id": "C31",
+      "field": "claim_type",
+      "expected": "travel",
+      "predicted": "other"
+    },
+    {
+      "id": "C32",
+      "field": "injuries",
+      "expected": "unknown",
+      "predicted": "no"
+    },
+    {
+      "id": "C34",
+      "field": "injuries",
+      "expected": "unknown",
+      "predicted": "no"
+    },
+    {
+      "id": "C36",
+      "field": "claim_type",
+      "expected": "travel",
+      "predicted": "home"
+    },
+    {
+      "id": "C40",
+      "field": "damage_description",
+      "expected": [
+        "flight",
+        "cancel",
+        "hotel"
+      ],
+      "predicted": null
+    }
+  ],
+  "failures": []
+}
