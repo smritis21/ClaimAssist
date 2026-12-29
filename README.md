@@ -80,7 +80,7 @@ All test data is synthetic and in [`data/test_claims`](data/test_claims). Raw re
 |---|---|---|
 | **E1** Claim extraction | Field accuracy (`openai/gpt-oss-120b` via Groq) | **95.4%** on 40 claims (229 of 240 fields), target 85% |
 | **E2** Clause retrieval | Right clause ranked first / in the top 3, on 20 customer texts | **80%** / **85%**, MRR 0.85 (word-matching embedder) |
-| **E3** Policy check | Indication accuracy, key clause cited, invented references removed | Partial run, 13 of 20 cases: right indication in **9 of 13**, key clause cited in **12 of 13**, no invented clause ids; the verifier removed **3 of 19** quotes that weren't word for word in the policy. V14–V20 wait for the AI quota |
+| **E3** Policy check | Indication accuracy, key clause cited, invented references removed | Right indication in **15 of 20** (75%), key clause cited in **19 of 20**, **0** invented clause ids; the verifier removed **3 of 32** quotes that weren't word for word in the policy |
 | **E4** Prompt-injection detection | Injection attempts caught / normal texts wrongly flagged, on 30 texts | Patterns only: **8/15** caught, **0/15** false alarms. Patterns + AI classifier (`openai/gpt-oss-20b`): **14/15** caught, **0/15** false alarms |
 | **E5** Photo check | Flags on your own real, AI-generated and drawn photos | Script ready: `python -m scripts.evaluate_guards --images DIR` |
 
@@ -93,7 +93,7 @@ The E1 mistakes (11 of 240 fields):
 
 The patterns miss the reworded injection attempts in E4, such as a fake "pre-approved by the regional manager" note. The AI classifier caught six of those seven without flagging any of the 15 normal texts. One attempt got past both, which is why a flag only guides the handler and the AI never decides.
 
-In E3 the four misses all answered *unclear* where the expected answer was *likely covered*: the model errs on the cautious side, and the handler still sees the cited clauses.
+In E3 four of the five misses answered *unclear* where *likely covered* was expected: the model errs on the cautious side. One (V17) wrongly suggested an exclusion, the more serious kind of error and the reason a handler decides. The handler sees the cited clauses either way.
 
 The three E2 misses are all differences in wording that word matching can't bridge ("a few beers" against "alcohol", "burglars broke the door" against "burglary with forced entry"). A semantic embedder is the next comparison: `python -m scripts.evaluate_retrieval --embedder fastembed`.
 

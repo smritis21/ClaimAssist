@@ -2,15 +2,15 @@
   "summary": {
     "embedder": "hashing-1024",
     "model": "openai/gpt-oss-120b",
-    "cases": 13,
-    "of_cases": 20,
-    "note": "Partial: cases V14-V20 wait for the AI quota. Rows the AI did not answer are left out.",
-    "indication_accuracy": 0.692,
-    "key_clause_cited": 0.923,
-    "key_clause_retrieved": 0.923,
+    "cases": 20,
+    "note": "Run in four parts on 2026-12-29 because of the free AI quota; rows the AI did not answer were rerun, not counted.",
+    "indication_accuracy": 0.75,
+    "key_clause_cited": 0.95,
+    "key_clause_retrieved": 0.95,
     "invented_references_removed": 0,
-    "unverified_quote_rate": 0.158,
-    "median_seconds": 7.99
+    "unverified_quotes": "3/32",
+    "unverified_quote_rate": 0.094,
+    "median_seconds": 7.88
   },
   "cases": [
     {
@@ -213,6 +213,117 @@
       "unverified_quotes": 0,
       "explanation": "The theft clause applies but requires the vehicle to be unrecovered for 30 days, which has not yet elapsed. Police report is provided. Need to confirm the 30\u2011day period.",
       "seconds": 1.36
+    },
+    {
+      "id": "V14",
+      "expected": "likely_covered",
+      "got": "likely_covered",
+      "indication_ok": true,
+      "key_retrieved": true,
+      "key_cited": true,
+      "cited": [
+        "H-2.2"
+      ],
+      "dropped": 0,
+      "unverified_quotes": 0,
+      "explanation": "Storm damage clause covers broken glass from a fallen tree, but wind speed must be at least 14\u202fm/s to qualify.",
+      "seconds": 22.21
+    },
+    {
+      "id": "V15",
+      "expected": "possible_exclusion",
+      "got": "possible_exclusion",
+      "indication_ok": true,
+      "key_retrieved": true,
+      "key_cited": true,
+      "cited": [
+        "H-3.2"
+      ],
+      "dropped": 0,
+      "unverified_quotes": 0,
+      "explanation": "The damage is from river overflow, which is excluded by the policy. No covering clause applies to river flooding.",
+      "seconds": 0.76
+    },
+    {
+      "id": "V16",
+      "expected": "likely_covered",
+      "got": "likely_covered",
+      "indication_ok": true,
+      "key_retrieved": true,
+      "key_cited": true,
+      "cited": [
+        "H-2.3",
+        "H-5.1"
+      ],
+      "dropped": 0,
+      "unverified_quotes": 0,
+      "explanation": "Fire and smoke damage are covered; a deductible applies. No exclusion clause matches the incident.",
+      "seconds": 0.54
+    },
+    {
+      "id": "V17",
+      "expected": "likely_covered",
+      "got": "possible_exclusion",
+      "indication_ok": false,
+      "key_retrieved": true,
+      "key_cited": true,
+      "cited": [
+        "T-2.4",
+        "T-3.2"
+      ],
+      "dropped": 0,
+      "unverified_quotes": 0,
+      "explanation": "Trip cancellation due to serious illness is covered, but may be excluded if the condition was pre\u2011existing. Further medical history is needed.",
+      "seconds": 1.08
+    },
+    {
+      "id": "V18",
+      "expected": "possible_exclusion",
+      "got": "possible_exclusion",
+      "indication_ok": true,
+      "key_retrieved": true,
+      "key_cited": true,
+      "cited": [
+        "T-3.2",
+        "T-2.1"
+      ],
+      "dropped": 0,
+      "unverified_quotes": 0,
+      "explanation": "The claim is for treatment of a heart condition that existed before the trip. T\u20113.2 excludes pre\u2011existing conditions, while T\u20112.1 would cover medical costs if not excluded. Need to verify the condition was known and untreated before booking.",
+      "seconds": 0.71
+    },
+    {
+      "id": "V19",
+      "expected": "possible_exclusion",
+      "got": "possible_exclusion",
+      "indication_ok": true,
+      "key_retrieved": true,
+      "key_cited": true,
+      "cited": [
+        "T-2.3",
+        "T-3.3",
+        "T-4.1"
+      ],
+      "dropped": 0,
+      "unverified_quotes": 0,
+      "explanation": "The theft is covered under T-2.3 if reported within 24\u202fhours, which is met. However T-3.3 excludes cash over \u20ac200, which applies to the \u20ac800 cash. The claim also must meet the 30\u2011day reporting deadline (T-4.1).",
+      "seconds": 1.65
+    },
+    {
+      "id": "V20",
+      "expected": "likely_covered",
+      "got": "likely_covered",
+      "indication_ok": true,
+      "key_retrieved": true,
+      "key_cited": true,
+      "cited": [
+        "M-2.4",
+        "M-4.1"
+      ],
+      "dropped": 0,
+      "unverified_quotes": 0,
+      "explanation": "The windscreen damage is covered under the windows clause and the claim was reported within the 30\u2011day deadline.",
+      "seconds": 1.07
     }
   ]
 }
