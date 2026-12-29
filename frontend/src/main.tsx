@@ -13,6 +13,9 @@ import { AuthProvider, homeFor, useAuth } from "./auth";
 import { Layout } from "./components/Layout";
 import { AuditLog } from "./pages/AuditLog";
 import { Home } from "./pages/Home";
+import { Watch } from "./pages/Watch";
+import { Pipeline } from "./pages/Pipeline";
+import { Docs } from "./pages/Docs";
 import { Signup } from "./pages/Signup";
 import { ClaimPage } from "./pages/ClaimPage";
 import { HandlerClaimPage } from "./pages/HandlerClaimPage";
@@ -40,6 +43,9 @@ createRoot(document.getElementById("root")!).render(
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<Home />} />
+          <Route path="/watch" element={<Watch />} />
+          <Route path="/pipeline" element={<Pipeline />} />
+          <Route path="/docs" element={<Docs />} />
           <Route path="/login" element={<Login />} />
           <Route path="/signup" element={<Signup />} />
           <Route element={<Layout />}>

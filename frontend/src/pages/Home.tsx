@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { PublicNav } from "../components/PublicNav";
+import { SiteFooter } from "../components/PublicPage";
 import { StreetScene } from "../components/StreetScene";
 
 function PhoneMock() {
@@ -112,9 +113,26 @@ export function Home() {
           <div>
             <h2>For claims teams</h2>
             <p>Handlers get a queue of complete claims, each with a two-sentence summary, the policy clauses that matter (quoted word for word), photos with an authenticity check, and flags for anything suspicious. Asking the customer for something is one click, and they reply in the same place.</p>
-            <p className="muted">Measured on synthetic test sets: 97% of claim fields extracted correctly, the right policy clause in the top 3 results 85% of the time, and 0 false alarms from the injection patterns on normal texts.</p>
+            <p className="muted">Measured on synthetic test sets: 95% of claim fields extracted correctly, the right policy clause in the top 3 results 85% of the time, and 14 of 15 hidden-instruction attempts caught with no false alarms. <Link to="/pipeline">How each step was tested</Link></p>
           </div>
           <img src="/screens/handler.png" alt="A claims handler's view of a claim: AI summary, policy check with quoted clauses, and decision panel" />
+        </div>
+      </section>
+
+      <section className="section watch-banner">
+        <div className="section-inner watch-banner-grid">
+          <div>
+            <h2>Watch the 98-second pitch</h2>
+            <p className="lede">Why claims are slow and open to fraud, and how ClaimAssist helps, with sourced figures.</p>
+            <div className="hero-actions">
+              <Link className="button primary button-big" to="/watch">Watch the video</Link>
+              <Link className="button button-ghost-dark button-big" to="/docs">Read the docs</Link>
+            </div>
+          </div>
+          <Link className="watch-thumb" to="/watch" aria-label="Watch the ClaimAssist pitch video">
+            <img src="/media/pitch-poster.jpg" alt="" />
+            <span />
+          </Link>
         </div>
       </section>
 
@@ -129,10 +147,7 @@ export function Home() {
         </div>
       </section>
 
-      <footer className="site-footer">
-        <span>ClaimAssist, a portfolio project by Smriti Sridhar. Synthetic data only, not a real insurer.</span>
-        <a href="https://github.com/smritis21/ClaimAssist">Source code on GitHub</a>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }

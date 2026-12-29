@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link, NavLink } from "react-router-dom";
 import { homeFor, useAuth } from "../auth";
 
 export function Logo() {
@@ -20,8 +20,10 @@ export function PublicNav({ tone = "light" }: { tone?: "light" | "dark" }) {
       <Logo />
       <nav aria-label="Site">
         <a href="/#how">How it works</a>
-        <a href="/#trust">Safety</a>
-        <a href="/#insurers">For insurers</a>
+        <NavLink to="/watch">Watch</NavLink>
+        <NavLink to="/pipeline">Pipeline</NavLink>
+        <NavLink to="/docs">Docs</NavLink>
+        <a href="https://github.com/smritis21/ClaimAssist">GitHub</a>
       </nav>
       <div className="public-nav-actions">
         {session ? (
