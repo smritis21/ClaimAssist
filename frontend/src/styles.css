@@ -377,6 +377,12 @@ summary { cursor: pointer; color: var(--muted); }
 .site-footer { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; padding: 1.5rem clamp(1.25rem, 5vw, 4.5rem); background: #0a2a2d; color: #a9c4c0; font-size: 0.875rem; }
 .site-footer a { color: #fff; }
 
+/* Logo: shield with a check and an AI spark; a lighter version on dark backgrounds */
+.logo-shield { fill: var(--deep); } .logo-check { stroke: var(--care); } .logo-spark { fill: var(--coral); }
+:is(.public-nav-dark, .topbar, .auth-scene) .logo-shield { fill: var(--care); }
+:is(.public-nav-dark, .topbar, .auth-scene) .logo-check { stroke: var(--deep-ink); }
+:is(.public-nav-dark, .topbar, .auth-scene) .logo-spark { fill: #f3b4a6; }
+
 /* Public pages: Watch, Pipeline, Docs */
 .public-nav nav a.active { opacity: 1; text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 2px; text-decoration-color: var(--care); }
 .page-band { background: linear-gradient(160deg, var(--deep) 0%, #0c3236 75%); color: #fff; }
