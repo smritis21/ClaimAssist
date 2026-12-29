@@ -2,6 +2,8 @@
 
 # ClaimAssist
 
+**Live demo: [claimassist-web.onrender.com](https://claimassist-web.onrender.com)** (free hosting: the first request after a quiet spell takes about a minute)
+
 [![CI](https://github.com/smritis21/ClaimAssist/actions/workflows/ci.yml/badge.svg)](https://github.com/smritis21/ClaimAssist/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/Python-FastAPI-195A5F)
 ![React](https://img.shields.io/badge/React-TypeScript-12B8B0)

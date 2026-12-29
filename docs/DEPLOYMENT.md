@@ -16,6 +16,8 @@ docker compose up --build
 
 ## On Render (free tier)
 
+The live demo runs at https://claimassist-web.onrender.com, with the API at https://claimassist-api-mics.onrender.com. If Render gives a service a different address than the one you entered (it adds a suffix when a name is taken), update `VITE_API_URL` or `CORS_ORIGINS` and redeploy: the website reads `VITE_API_URL` only when it is built.
+
 `render.yaml` describes three parts: a PostgreSQL database, the API (built from `backend/Dockerfile`) and the frontend as a static site.
 
 1. In Render, choose **New > Blueprint** and select this repository.
