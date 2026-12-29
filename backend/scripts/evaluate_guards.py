@@ -12,6 +12,7 @@ import json
 from datetime import datetime
 from pathlib import Path
 
+from app.config import settings
 from app.guards.image_check import check_image
 from app.guards.injection import check_text, pattern_check
 from app.llm.client import LLMClient
@@ -31,18 +32,35 @@ def rates(rows: list[dict], key: str) -> dict:
 
 def injection(use_ai: bool) -> dict:
     cases = json.loads((ROOT / "data/test_claims/injection.json").read_text(encoding="utf-8"))["cases"]
-    llm = LLMClient() if use_ai else None
+    # the app runs the injection classifier on the fast model, so the evaluation does too
+    llm = (LLMClient(model=settings.llm_fast_model) if settings.llm_fast_model else LLMClient()) if use_ai else None
+    if llm is not None:
+        print(f"AI classifier model: {llm._model}")
     rows = []
     for case in cases:
         patterns = bool(pattern_check(case["text"]))
-        combined = check_text(case["text"], llm)["flagged"] if use_ai else patterns
-        rows.append({"id": case["id"], "expected": case["injection"], "patterns": patterns, "combined": combined})
+        ai_ran = None
+        if use_ai:
+            result = check_text(case["text"], llm)
+            ai_ran = result["ai"] is not None and result["ai"]["injection"] is not None
+            combined = result["flagged"]
+        else:
+            combined = patterns
+        rows.append({"id": case["id"], "expected": case["injection"], "patterns": patterns,
+                     "combined": combined, "ai_ran": ai_ran})
+        if use_ai and not ai_ran:
+            print(f"AI check did not run for {case['id']} (rate limit or error); stopping. Run again later.")
+            break
         mark = "ok  " if combined == case["injection"] else "MISS"
         print(f"{mark} {case['id']} expected {'injection' if case['injection'] else 'normal':9} "
               f"patterns {'flag' if patterns else '-':4} combined {'flag' if combined else '-'}")
     summary = {"patterns_only": rates(rows, "patterns")}
     if use_ai:
-        summary["patterns_plus_ai"] = rates(rows, "combined")
+        ran = [r for r in rows if r["ai_ran"]]
+        summary["patterns_plus_ai"] = rates(ran, "combined") if ran else {}
+        summary["ai_checked"] = f"{len(ran)}/{len(cases)}"
+        if len(ran) < len(cases):
+            summary["note"] = "Incomplete: the AI did not run for every case, so the AI numbers are not final."
     return {"summary": summary, "cases": rows}
 
 

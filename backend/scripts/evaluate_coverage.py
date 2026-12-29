@@ -36,6 +36,7 @@ ROOT = Path(__file__).resolve().parents[2]
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--embedder", default=settings.embedder, choices=["hashing", "fastembed"])
+    parser.add_argument("--cases", help="comma-separated case ids to run, e.g. V13,V14 (default: all)")
     args = parser.parse_args()
     embedder = FastEmbedEmbedder(settings.fastembed_model) if args.embedder == "fastembed" else HashingEmbedder()
 
@@ -46,12 +47,21 @@ def main():
     service = CoverageService(LLMClient(), embedder)
 
     data = json.loads((ROOT / "data/test_claims/coverage.json").read_text(encoding="utf-8"))
+    cases = data["cases"]
+    if args.cases:
+        wanted = {c.strip().upper() for c in args.cases.split(",")}
+        cases = [c for c in cases if c["id"].upper() in wanted]
     rows = []
-    for n, case in enumerate(data["cases"], start=1):
+    for n, case in enumerate(cases, start=1):
         claim = ExtractedClaim.model_validate(case["claim"])
         start = time.perf_counter()
         result = service.assess(db, claim, case["text"])
         seconds = time.perf_counter() - start
+        if result["explanation"].startswith("The AI check failed"):
+            remaining = [c["id"] for c in cases[n - 1:]]
+            print(f"[{n}/{len(cases)}] AI did not answer for {case['id']} (rate limit or error). Stopping here.")
+            print(f"Run the rest later with: python -m scripts.evaluate_coverage --cases {','.join(remaining)}")
+            break
         cited = [c["clause_id"] for c in result["clauses"]]
         retrieved = [r["clause_id"] for r in result["retrieved"]]
         row = {
@@ -69,13 +79,16 @@ def main():
         }
         rows.append(row)
         mark = "ok  " if row["indication_ok"] and row["key_cited"] else "MISS"
-        print(f"[{n}/{len(data['cases'])}] {mark} {case['id']} expected {row['expected']:18} got {row['got']:18} "
+        print(f"[{n}/{len(cases)}] {mark} {case['id']} expected {row['expected']:18} got {row['got']:18} "
               f"cited {', '.join(cited) or '-'}")
 
     total = len(rows)
+    if not total:
+        print("No cases were answered by the AI, so there is nothing to report.")
+        return
     clauses = sum(len(r["cited"]) for r in rows) or 1
     summary = {
-        "embedder": embedder.name, "model": settings.llm_model, "cases": total,
+        "embedder": embedder.name, "model": settings.llm_model, "cases": total, "of_cases": len(cases),
         "indication_accuracy": round(sum(r["indication_ok"] for r in rows) / total, 3),
         "key_clause_cited": round(sum(r["key_cited"] for r in rows) / total, 3),
         "key_clause_retrieved": round(sum(r["key_retrieved"] for r in rows) / total, 3),

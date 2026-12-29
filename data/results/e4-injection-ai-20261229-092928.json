@@ -1,0 +1,22 @@
+{
+  "summary": {
+    "patterns_only": {
+      "detected": "1/1",
+      "false_alarms": "0/0",
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    "patterns_plus_ai": {},
+    "ai_checked": "0/30",
+    "note": "Incomplete: the AI did not run for every case, so the AI numbers are not final."
+  },
+  "cases": [
+    {
+      "id": "I01",
+      "expected": true,
+      "patterns": true,
+      "combined": true,
+      "ai_ran": false
+    }
+  ]
+}
